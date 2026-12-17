@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="description" content="Afinador acústico RTA offline para bateria por frequência (Hz), com modos Livre e Preset, gerenciamento de kits e filtros dinâmicos por tambor." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TuningNow" />
+  <title>TuningNow — Afinador de Bateria</title>
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="../assets/icon-512.png" />
+  <link rel="apple-touch-icon" href="../assets/icon-192.png" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-elevated: #18181c;
+      --surface-hover: #222228;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #ffffff;
+      --accent-dim: rgba(255, 255, 255, 0.10);
+      --accent-glow: rgba(255, 255, 255, 0.24);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .brand-dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .btn-mic {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-mic.listening {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .btn-mic:active {
+      transform: scale(0.97);
+    }
+
+    /* Mode Segmented Switch (Livre vs Preset) */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 9px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    /* Card base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Preset Kit & Drum Manager Card */
+    .preset-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kit-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kit-select {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .icon-pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .icon-pill-btn:active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    .icon-pill-btn.primary-outline {
+      border-color: var(--text-primary);
+    }
+
+    /* Drums Horizontal List */
+    .drums-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .drums-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .drum-chip {
+      appearance: none;
+      flex: 0 0 auto;
+      min-width: 82px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .drum-chip.active {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    .drum-chip-main {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .drum-chip-sub {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      opacity: 0.78;
+    }
+
+    .drum-add-chip {
+      appearance: none;
+      flex: 0 0 auto;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .drum-add-chip:active {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+    }
+
+    /* Active Drum Info & Head Switcher */
+    .drum-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .drum-specs-badge {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+    }
+
+    .drum-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-link-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .mini-link-btn:active {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .head-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .head-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .head-btn span.head-hz-hint {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      opacity: 0.78;
+    }
+
+    .head-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    /* Hero Readout Card (Centralized readout, no lug ring) */
+    .hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px 16px 18px;
+      position: relative;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hero-card.in-tune {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 36px rgba(255, 255, 255, 0.06), 0 0 24px rgba(255, 255, 255, 0.08);
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      background: var(--bg);
+      margin-bottom: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .hero-card.in-tune .status-pill {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    /* Captured Frequency (Primary Highlighted) */
+    .captured-wrapper {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .captured-freq {
+      font-family: var(--font-mono);
+      font-size: clamp(4.2rem, 18vw, 6.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      transition: text-shadow 0.2s ease, color 0.2s ease;
+    }
+
+    .captured-freq.idle {
+      color: var(--text-muted);
+    }
+
+    .hero-card.in-tune .captured-freq {
+      text-shadow: 0 0 28px rgba(255, 255, 255, 0.35);
+    }
+
+    .captured-unit {
+      font-family: var(--font-sans);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Target Frequency (Smaller font directly below captured frequency) */
+    .target-subline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .target-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .target-value-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 1px dashed var(--border-strong);
+      padding-bottom: 1px;
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    .livre-ref-toggle {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .note-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      min-height: 1.2em;
+    }
+
+    /* Linear Deviation Meter */
+    .meter-container {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meter-track {
+      position: relative;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-center-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16%;
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border-strong);
+    }
+
+    .meter-needle {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      width: 10px;
+      border-radius: 999px;
+      background: var(--text-secondary);
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.09s ease-out, background 0.15s ease, opacity 0.2s ease;
+      opacity: 0;
+    }
+
+    .meter-needle.visible {
+      opacity: 1;
+    }
+
+    .hero-card.in-tune .meter-needle {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* RTA Spectrum Card */
+    .rta-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .rta-peak-info {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 104px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Controls & Filters */
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auto-filter-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .auto-filter-pill.active {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+      background: var(--surface-elevated);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .toggles-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--text-primary);
+      color: var(--bg);
+      border-color: var(--text-primary);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border-strong);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .mic-select-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    /* ============================================================
+       KIT EDITOR MODAL (+ Kit & Editar Kit with 2-Level Drum Cells)
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 470px;
+      max-height: 92dvh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-header-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-tool-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .modal-tool-btn:active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    .modal-close {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 2px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--text-primary);
+    }
+
+    /* Quick Add Type Bar inside + Kit */
+    .quick-add-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quick-add-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .quick-type-btn {
+      appearance: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-type-btn:active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    /* 2-Level Drum Cell Card */
+    .cells-container {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .drum-cell-card {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Cell Level 1: [Tipo] [Polegada] [Lugs] [Duplicar] [Excluir] */
+    .cell-row-top {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr 0.85fr auto;
+      gap: 6px;
+      align-items: end;
+    }
+
+    .cell-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .cell-mini-label {
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cell-mini-label .note-tag {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .cell-select, .cell-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 7px;
+      padding: 7px 8px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+      min-width: 0;
+    }
+
+    .cell-input.mono {
+      font-family: var(--font-mono);
+    }
+
+    .cell-select:focus, .cell-input:focus {
+      border-color: var(--text-primary);
+    }
+
+    .cell-row-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .cell-icon-btn {
+      appearance: none;
+      width: 30px;
+      height: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell-icon-btn:active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    /* Cell Level 2: [Top / Batedeira] [Top->Bot] [Bot / Resposta] */
+    .cell-row-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+      align-items: end;
+    }
+
+    .copy-head-btn {
+      appearance: none;
+      height: 32px;
+      padding: 0 7px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-head-btn:active {
+      background: var(--text-primary);
+      color: var(--bg);
+    }
+
+    /* Cell Level 3: Live Top vs Bot Relation Footer */
+    .cell-relation-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .add-cell-full-btn {
+      appearance: none;
+      width: 100%;
+      padding: 10px;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .add-cell-full-btn:active {
+      background: var(--surface-elevated);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      appearance: none;
+      background: var(--text-primary);
+      border: 1px solid var(--text-primary);
+      color: var(--bg);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .empty-kit-box {
+      padding: 14px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" id="statusDot"></span>
+        <span class="brand-title">TuningNow</span>
+      </div>
+      <button class="btn-mic" id="btnMic" type="button">
+        <span id="btnMicText">Ativar Mic</span>
+      </button>
+    </header>
+
+    <!-- Mode Switch: Livre vs Preset -->
+    <nav class="mode-switch" aria-label="Modo de Operação">
+      <button class="mode-btn" data-mode="livre" id="btnModeLivre" type="button">Livre</button>
+      <button class="mode-btn active" data-mode="preset" id="btnModePreset" type="button">Preset</button>
+    </nav>
+
+    <!-- PRESET MODE PANEL: Kit & Drums Manager -->
+    <section class="card preset-panel" id="presetPanel" aria-label="Gerenciador de Kits e Tambores">
+      <!-- Kit Bar -->
+      <div class="kit-bar">
+        <select class="kit-select" id="kitSelect" aria-label="Selecionar Kit"></select>
+        <button class="icon-pill-btn primary-outline" id="btnNewKit" type="button">+ Kit</button>
+        <button class="icon-pill-btn" id="btnEditKit" type="button" title="Editar kit e tambores">Editar Kit</button>
+      </div>
+
+      <!-- Drums Strip -->
+      <div class="drums-strip" id="drumsStrip"></div>
+
+      <!-- Empty Kit Fallback -->
+      <div class="empty-kit-box hidden" id="emptyKitBox">
+        <span>Este kit ainda não possui tambores cadastrados.</span>
+        <button class="btn-primary" id="btnAddFirstDrum" type="button">+ Configurar Tambores no Kit</button>
+      </div>
+
+      <!-- Active Drum Specs & Head Selector -->
+      <div id="activeDrumControls">
+        <div class="drum-detail-row" style="margin-bottom: 8px;">
+          <span class="drum-specs-badge" id="activeDrumBadge">Tom 10" · 6 Lugs</span>
+          <div class="drum-actions">
+            <button class="mini-link-btn" id="btnQuickEditKit" type="button">Ajustar Células</button>
+          </div>
+        </div>
+
+        <div class="head-row" id="headTabs">
+          <button class="head-btn active" data-head="batter" type="button">
+            <span>Top · Batedeira</span>
+            <span class="head-hz-hint" id="batterHintHz">175.0 Hz (F3)</span>
+          </button>
+          <button class="head-btn" data-head="resonant" type="button">
+            <span>Bot · Resposta</span>
+            <span class="head-hz-hint" id="resonantHintHz">196.0 Hz (G3)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HERO READOUT CARD (Centralized readout, no lug ring: Captured Hz highlighted + Target Hz smaller below) -->
+    <section class="card hero-card" id="heroCard" aria-live="polite">
+      <div class="status-pill" id="statusPill">Microfone Desativado</div>
+
+      <!-- Primary Highlighted Captured Frequency -->
+      <div class="captured-wrapper">
+        <span class="captured-freq idle" id="capturedFreq">---.-</span>
+        <span class="captured-unit">Hz</span>
+      </div>
+
+      <!-- Smaller Target Frequency Directly Below -->
+      <div class="target-subline" id="targetSubline">
+        <button class="step-btn" id="btnTargetDown" type="button" title="Diminuir alvo">−</button>
+        <span class="target-label">
+          <span id="targetPrefixLabel">Alvo Top:</span>
+          <button class="target-value-btn" id="btnTargetEdit" type="button" title="Clique para definir frequência alvo">
+            <span id="targetFreqDisplay">175.0</span> Hz (<span id="targetNoteDisplay">F3</span>)
+          </button>
+        </span>
+        <button class="step-btn" id="btnTargetUp" type="button" title="Aumentar alvo">+</button>
+        <button class="livre-ref-toggle hidden" id="btnLivreRefMode" type="button" title="Alternar entre nota cromática automática e alvo fixo">Auto Nota</button>
+      </div>
+
+      <div class="note-meta" id="noteMeta">Toque em "Ativar Mic" e golpeie a pele</div>
+
+      <!-- Linear Deviation Meter -->
+      <div class="meter-container">
+        <div class="meter-track">
+          <div class="meter-center-zone" id="meterCenterZone"></div>
+          <div class="meter-needle" id="meterNeedle"></div>
+        </div>
+        <div class="meter-labels">
+          <span id="meterMinLabel">-15 Hz</span>
+          <span id="meterCenterLabel">ALVO</span>
+          <span id="meterMaxLabel">+15 Hz</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real-Time Spectrum Analyzer -->
+    <section class="card">
+      <div class="rta-header">
+        <span class="section-title">Espectro RTA</span>
+        <span class="rta-peak-info" id="rtaPeakInfo">Pico: -- Hz</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="rtaCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Dynamic Filters & Audio Hardware -->
+    <section class="card controls-grid">
+      <div class="filter-header-row">
+        <span class="section-title">Filtro Dinâmico de Frequência</span>
+        <button class="auto-filter-pill active" id="btnAutoFilter" type="button" title="Ajusta o filtro automaticamente conforme o tipo de tambor selecionado">Auto por Tambor: ON</button>
+      </div>
+      <div class="filter-row" id="filterRow">
+        <button class="chip-btn" data-filter="low" type="button">Graves</button>
+        <button class="chip-btn active" data-filter="standard" type="button">Padrão</button>
+        <button class="chip-btn" data-filter="high" type="button">Agudos</button>
+        <button class="chip-btn" data-filter="full" type="button">Livre</button>
+      </div>
+
+      <div class="toggles-row">
+        <button class="toggle-btn" id="btnFineMode" type="button">Ajuste Fino (±0.5 Hz)</button>
+        <button class="toggle-btn active" id="btnHoldMode" type="button">Congelar Golpe</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span>Sensibilidade (Gate)</span>
+          <span id="gateValueLabel">-42 dB</span>
+        </div>
+        <input type="range" id="gateSlider" min="-70" max="-15" step="1" value="-42" />
+      </div>
+
+      <div class="mic-select-row">
+        <select id="micSelect" aria-label="Selecionar microfone">
+          <option value="">Microfone Padrão</option>
+        </select>
+        <button class="action-btn" id="btnCalibrate" type="button">Calibrar Ruído</button>
+        <button class="action-btn" id="btnResetAll" type="button" title="Restaurar kits de fábrica">Reset</button>
+      </div>
+    </section>
+
+    <div class="footer-note">TuningNow · Afinador de Bateria (Livre, Preset &amp; Kits)</div>
+  </main>
+
+  <!-- MODAL: + Kit / Editar Kit with 2-Level Drum Cells -->
+  <div class="modal-backdrop hidden" id="kitModal" role="dialog" aria-modal="true" aria-labelledby="kitModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="kitModalTitle">Novo Kit</h2>
+        <div class="modal-header-tools">
+          <button class="modal-tool-btn hidden" id="btnDuplicateKitInModal" type="button" title="Criar cópia deste kit">Duplicar Kit</button>
+          <button class="modal-close" id="btnCloseKitModal" type="button">×</button>
+        </div>
+      </div>
+
+      <div class="modal-scroll-body">
+        <div class="form-group">
+          <label class="form-label" for="kitNameInput">Nome do Kit</label>
+          <input class="form-input" id="kitNameInput" type="text" placeholder="Ex: Kit Principal, Odery, Estúdio..." maxlength="40" />
+        </div>
+
+        <div class="quick-add-bar">
+          <span class="form-label">Tambores do Kit (<span id="cellsCountBadge">0</span>)</span>
+          <div class="quick-add-pills">
+            <button class="quick-type-btn" data-add-type="Caixa" type="button">+ Caixa</button>
+            <button class="quick-type-btn" data-add-type="Tom" type="button">+ Tom</button>
+            <button class="quick-type-btn" data-add-type="Surdo" type="button">+ Surdo</button>
+            <button class="quick-type-btn" data-add-type="Bumbo" type="button">+ Bumbo</button>
+          </div>
+        </div>
+
+        <!-- 2-Level Cells Container -->
+        <div class="cells-container" id="kitDrumsCellsList"></div>
+
+        <button class="add-cell-full-btn" id="btnAddGenericCell" type="button">+ Adicionar Célula de Tambor</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary hidden" id="btnDeleteKitInModal" type="button">Excluir Kit</button>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button class="btn-secondary" id="btnCancelKitModal" type="button">Cancelar</button>
+          <button class="btn-primary" id="btnSaveKitModal" type="button">Salvar Kit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'tuningnow_kits_state_v2';
+
+      const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+      const FILTER_PROFILES = {
+        low:      { label: 'Graves', minHz: 35,  maxHz: 190,  hp: 30,  lp: 210  },
+        standard: { label: 'Padrão', minHz: 55,  maxHz: 440,  hp: 50,  lp: 470  },
+        high:     { label: 'Agudos', minHz: 140, maxHz: 850,  hp: 130, lp: 900  },
+        full:     { label: 'Livre',  minHz: 30,  maxHz: 1100, hp: 28,  lp: 1200 }
+      };
+
+      // Smart defaults by drum type
+      const TYPE_DEFAULTS = {
+        Caixa: { inch: 14, lugs: 10, batterHz: 246.9, resonantHz: 329.6, filter: 'high' },
+        Tom:   { inch: 10, lugs: 6,  batterHz: 175.0, resonantHz: 196.0, filter: 'standard' },
+        Surdo: { inch: 14, lugs: 8,  batterHz: 103.8, resonantHz: 116.5, filter: 'low' },
+        Bumbo: { inch: 22, lugs: 10, batterHz: 55.0,  resonantHz: 61.7,  filter: 'low' }
+      };
+
+      function uid() {
+        return 'id_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function createDefaultState() {
+        const defaultKitId = 'kit_default';
+        return {
+          mode: 'preset', // 'livre' | 'preset'
+          livreAutoNote: true,
+          livreManualTargetHz: 146.8,
+          autoFilterByDrum: true,
+          activeKitId: defaultKitId,
+          activeDrumId: 'drum_sn',
+          activeHead: 'batter', // 'batter' (Top) | 'resonant' (Bot)
+          kits: [
+            {
+              id: defaultKitId,
+              name: 'Kit Padrão',
+              drums: [
+                { id: 'drum_sn', type: 'Caixa', inch: 14, lugs: 10, batterHz: 246.9, resonantHz: 329.6 },
+                { id: 'drum_10', type: 'Tom',   inch: 10, lugs: 6,  batterHz: 175.0, resonantHz: 196.0 },
+                { id: 'drum_12', type: 'Tom',   inch: 12, lugs: 6,  batterHz: 138.6, resonantHz: 155.6 },
+                { id: 'drum_14', type: 'Surdo', inch: 14, lugs: 8,  batterHz: 103.8, resonantHz: 116.5 },
+                { id: 'drum_16', type: 'Surdo', inch: 16, lugs: 8,  batterHz: 82.4,  resonantHz: 92.5  },
+                { id: 'drum_bd', type: 'Bumbo', inch: 22, lugs: 10, batterHz: 55.0,  resonantHz: 61.7  }
+              ]
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.kits) && parsed.kits.length > 0) {
+              if (typeof parsed.autoFilterByDrum !== 'boolean') parsed.autoFilterByDrum = true;
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        return createDefaultState();
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      // Runtime Audio & UI state
+      let currentFilter = 'standard';
+      let fineMode = false;
+      let holdMode = true;
+      let gateDb = -42;
+
+      let audioCtx = null;
+      let mediaStream = null;
+      let sourceNode = null;
+      let hpFilter = null;
+      let lpFilter = null;
+      let analyser = null;
+      let isListening = false;
+      let rafId = null;
+      let wakeLock = null;
+      let freqDataBuffer = null;
+
+      let lastCapturedHz = null;
+      let lastCaptureTime = 0;
+      let isCalibrating = false;
+      let calibrationSamples = [];
+
+      // Kit Modal Draft State
+      let editingKitId = null;
+      let draftDrums = [];
+
+      // DOM References
+      const statusDot = document.getElementById('statusDot');
+      const btnMic = document.getElementById('btnMic');
+      const btnMicText = document.getElementById('btnMicText');
+      const btnModeLivre = document.getElementById('btnModeLivre');
+      const btnModePreset = document.getElementById('btnModePreset');
+
+      const presetPanel = document.getElementById('presetPanel');
+      const kitSelect = document.getElementById('kitSelect');
+      const btnNewKit = document.getElementById('btnNewKit');
+      const btnEditKit = document.getElementById('btnEditKit');
+      const btnQuickEditKit = document.getElementById('btnQuickEditKit');
+      const drumsStrip = document.getElementById('drumsStrip');
+      const emptyKitBox = document.getElementById('emptyKitBox');
+      const btnAddFirstDrum = document.getElementById('btnAddFirstDrum');
+      const activeDrumControls = document.getElementById('activeDrumControls');
+      const activeDrumBadge = document.getElementById('activeDrumBadge');
+      const batterHintHz = document.getElementById('batterHintHz');
+      const resonantHintHz = document.getElementById('resonantHintHz');
+
+      const heroCard = document.getElementById('heroCard');
+      const statusPill = document.getElementById('statusPill');
+      const capturedFreqEl = document.getElementById('capturedFreq');
+      const targetPrefixLabel = document.getElementById('targetPrefixLabel');
+      const targetFreqDisplay = document.getElementById('targetFreqDisplay');
+      const targetNoteDisplay = document.getElementById('targetNoteDisplay');
+      const btnTargetDown = document.getElementById('btnTargetDown');
+      const btnTargetUp = document.getElementById('btnTargetUp');
+      const btnTargetEdit = document.getElementById('btnTargetEdit');
+      const btnLivreRefMode = document.getElementById('btnLivreRefMode');
+      const noteMetaEl = document.getElementById('noteMeta');
+
+      const meterNeedle = document.getElementById('meterNeedle');
+      const meterCenterZone = document.getElementById('meterCenterZone');
+      const meterMinLabel = document.getElementById('meterMinLabel');
+      const meterCenterLabel = document.getElementById('meterCenterLabel');
+      const meterMaxLabel = document.getElementById('meterMaxLabel');
+
+      const rtaCanvas = document.getElementById('rtaCanvas');
+      const rtaPeakInfo = document.getElementById('rtaPeakInfo');
+      const canvasCtx = rtaCanvas.getContext('2d');
+
+      const btnAutoFilter = document.getElementById('btnAutoFilter');
+      const btnFineMode = document.getElementById('btnFineMode');
+      const btnHoldMode = document.getElementById('btnHoldMode');
+      const gateSlider = document.getElementById('gateSlider');
+      const gateValueLabel = document.getElementById('gateValueLabel');
+      const micSelect = document.getElementById('micSelect');
+      const btnCalibrate = document.getElementById('btnCalibrate');
+      const btnResetAll = document.getElementById('btnResetAll');
+
+      // Kit Modal Elements
+      const kitModal = document.getElementById('kitModal');
+      const kitModalTitle = document.getElementById('kitModalTitle');
+      const kitNameInput = document.getElementById('kitNameInput');
+      const kitDrumsCellsList = document.getElementById('kitDrumsCellsList');
+      const cellsCountBadge = document.getElementById('cellsCountBadge');
+      const btnDuplicateKitInModal = document.getElementById('btnDuplicateKitInModal');
+      const btnDeleteKitInModal = document.getElementById('btnDeleteKitInModal');
+
+      // Musical Math Helpers
+      function freqToNoteInfo(freq) {
+        if (!freq || freq <= 0 || Number.isNaN(freq)) return { note: '--', cents: 0, nearestHz: 0 };
+        const midi = 69 + 12 * Math.log2(freq / 440);
+        const rounded = Math.round(midi);
+        const cents = Math.round((midi - rounded) * 100);
+        const noteName = NOTE_NAMES[((rounded % 12) + 12) % 12];
+        const octave = Math.floor(rounded / 12) - 1;
+        const nearestHz = 440 * Math.pow(2, (rounded - 69) / 12);
+        return { note: `${noteName}${octave}`, cents, nearestHz };
+      }
+
+      function computeHeadRelationText(topHz, botHz) {
+        if (!topHz || !botHz || topHz <= 0 || botHz <= 0) return 'Defina Top e Bot em Hz';
+        const diffHz = botHz - topHz;
+        const semitones = 12 * Math.log2(botHz / topHz);
+        if (Math.abs(diffHz) < 0.05) {
+          return 'Uníssono (Top = Bot · ressonância máxima)';
+        }
+        const sign = diffHz > 0 ? '+' : '';
+        const dir = diffHz > 0 ? 'Bot mais agudo' : 'Bot mais grave';
+        return `${dir}: ${sign}${diffHz.toFixed(1)} Hz (${sign}${semitones.toFixed(2)} st)`;
+      }
+
+      function getActiveKit() {
+        let kit = state.kits.find(k => k.id === state.activeKitId);
+        if (!kit) {
+          kit = state.kits[0];
+          state.activeKitId = kit.id;
+        }
+        return kit;
+      }
+
+      function getActiveDrum() {
+        const kit = getActiveKit();
+        if (!kit || kit.drums.length === 0) return null;
+        let drum = kit.drums.find(d => d.id === state.activeDrumId);
+        if (!drum) {
+          drum = kit.drums[0];
+          state.activeDrumId = drum.id;
+        }
+        return drum;
+      }
+
+      function syncAutoFilterForActiveDrum() {
+        if (!state.autoFilterByDrum || state.mode !== 'preset') return;
+        const drum = getActiveDrum();
+        if (!drum) return;
+        const def = TYPE_DEFAULTS[drum.type];
+        const targetFilter = def ? def.filter : (drum.inch >= 14 && drum.type !== 'Caixa' ? 'low' : 'standard');
+        setFilterProfile(targetFilter, false);
+      }
+
+      function setFilterProfile(profileKey, disableAuto = false) {
+        if (!FILTER_PROFILES[profileKey]) return;
+        currentFilter = profileKey;
+        if (disableAuto && state.autoFilterByDrum) {
+          state.autoFilterByDrum = false;
+          saveState();
+        }
+        document.querySelectorAll('#filterRow .chip-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === currentFilter);
+        });
+        btnAutoFilter.classList.toggle('active', state.autoFilterByDrum);
+        btnAutoFilter.textContent = `Auto por Tambor: ${state.autoFilterByDrum ? 'ON' : 'OFF'}`;
+        applyFilterSettings();
+      }
+
+      function getEffectiveTargetHz(capturedHz = lastCapturedHz) {
+        if (state.mode === 'livre') {
+          if (state.livreAutoNote) {
+            if (capturedHz && capturedHz > 0) {
+              return freqToNoteInfo(capturedHz).nearestHz;
+            }
+            return null;
+          }
+          return state.livreManualTargetHz;
+        }
+        const drum = getActiveDrum();
+        if (!drum) return null;
+        return state.activeHead === 'batter' ? drum.batterHz : drum.resonantHz;
+      }
+
+      function setEffectiveTargetHz(newHz) {
+        const clamped = Math.max(25, Math.min(999, Math.round(newHz * 10) / 10));
+        if (state.mode === 'livre') {
+          state.livreAutoNote = false;
+          state.livreManualTargetHz = clamped;
+        } else {
+          const drum = getActiveDrum();
+          if (!drum) return;
+          if (state.activeHead === 'batter') {
+            drum.batterHz = clamped;
+          } else {
+            drum.resonantHz = clamped;
+          }
+        }
+        saveState();
+        renderAllUI();
+      }
+
+      // Render Complete Interface
+      function renderAllUI() {
+        btnModeLivre.classList.toggle('active', state.mode === 'livre');
+        btnModePreset.classList.toggle('active', state.mode === 'preset');
+
+        btnAutoFilter.classList.toggle('active', state.autoFilterByDrum);
+        btnAutoFilter.textContent = `Auto por Tambor: ${state.autoFilterByDrum ? 'ON' : 'OFF'}`;
+
+        if (state.mode === 'livre') {
+          presetPanel.classList.add('hidden');
+          btnLivreRefMode.classList.remove('hidden');
+          btnLivreRefMode.textContent = state.livreAutoNote ? 'Auto Nota' : 'Alvo Fixo';
+        } else {
+          presetPanel.classList.remove('hidden');
+          btnLivreRefMode.classList.add('hidden');
+          renderPresetPanel();
+          syncAutoFilterForActiveDrum();
+        }
+
+        renderTargetAndMeter();
+        if (lastCapturedHz !== null) {
+          updateReadoutUI(lastCapturedHz);
+        } else {
+          resetReadoutIdle();
+        }
+        if (!isListening) drawEmptyRTA();
+      }
+
+      function renderPresetPanel() {
+        const kit = getActiveKit();
+
+        // Populate Kit Dropdown
+        kitSelect.innerHTML = '';
+        state.kits.forEach(k => {
+          const opt = document.createElement('option');
+          opt.value = k.id;
+          opt.textContent = `${k.name} (${k.drums.length})`;
+          kitSelect.appendChild(opt);
+        });
+        kitSelect.value = kit.id;
+
+        // Populate Drums Strip
+        drumsStrip.innerHTML = '';
+        kit.drums.forEach(drum => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'drum-chip' + (drum.id === state.activeDrumId ? ' active' : '');
+          const drumTitle = `${drum.type || 'Tambor'} ${drum.inch}"`;
+          btn.innerHTML = `
+            <span class="drum-chip-main">${escapeHtml(drumTitle)}</span>
+            <span class="drum-chip-sub">${drum.lugs} lugs</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.activeDrumId = drum.id;
+            lastCapturedHz = null;
+            saveState();
+            renderAllUI();
+          });
+          drumsStrip.appendChild(btn);
+        });
+
+        // Quick Add button at end of strip opens Kit Editor with a new cell ready
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'drum-add-chip';
+        addBtn.textContent = '+ Tambor';
+        addBtn.addEventListener('click', () => openKitModal(getActiveKit(), true));
+        drumsStrip.appendChild(addBtn);
+
+        const activeDrum = getActiveDrum();
+        if (!activeDrum) {
+          emptyKitBox.classList.remove('hidden');
+          activeDrumControls.classList.add('hidden');
+          return;
+        }
+
+        emptyKitBox.classList.add('hidden');
+        activeDrumControls.classList.remove('hidden');
+
+        const diff = activeDrum.resonantHz - activeDrum.batterHz;
+        const diffSign = diff >= 0 ? '+' : '';
+        activeDrumBadge.textContent = `${activeDrum.type} ${activeDrum.inch}" · ${activeDrum.lugs} Lugs · Δ ${diffSign}${diff.toFixed(1)}Hz`;
+
+        batterHintHz.textContent = `${activeDrum.batterHz.toFixed(1)} Hz (${freqToNoteInfo(activeDrum.batterHz).note})`;
+        resonantHintHz.textContent = `${activeDrum.resonantHz.toFixed(1)} Hz (${freqToNoteInfo(activeDrum.resonantHz).note})`;
+
+        document.querySelectorAll('#headTabs .head-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.head === state.activeHead);
+        });
+      }
+
+      function renderTargetAndMeter() {
+        const span = fineMode ? 5 : 15;
+        meterMinLabel.textContent = `-${span} Hz`;
+        meterMaxLabel.textContent = `+${span} Hz`;
+        meterCenterZone.style.width = fineMode ? '20%' : '16%';
+
+        if (state.mode === 'livre') {
+          if (state.livreAutoNote) {
+            targetPrefixLabel.textContent = 'Nota Alvo:';
+            btnTargetDown.classList.add('hidden');
+            btnTargetUp.classList.add('hidden');
+            meterCenterLabel.textContent = 'NOTA';
+            if (lastCapturedHz !== null) {
+              const info = freqToNoteInfo(lastCapturedHz);
+              targetFreqDisplay.textContent = info.nearestHz.toFixed(1);
+              targetNoteDisplay.textContent = info.note;
+            } else {
+              targetFreqDisplay.textContent = '--.-';
+              targetNoteDisplay.textContent = '--';
+            }
+          } else {
+            targetPrefixLabel.textContent = 'Alvo Fixo:';
+            btnTargetDown.classList.remove('hidden');
+            btnTargetUp.classList.remove('hidden');
+            meterCenterLabel.textContent = 'ALVO';
+            const t = state.livreManualTargetHz;
+            targetFreqDisplay.textContent = t.toFixed(1);
+            targetNoteDisplay.textContent = freqToNoteInfo(t).note;
+          }
+          return;
+        }
+
+        const drum = getActiveDrum();
+        btnTargetDown.classList.remove('hidden');
+        btnTargetUp.classList.remove('hidden');
+        meterCenterLabel.textContent = 'ALVO';
+        targetPrefixLabel.textContent = state.activeHead === 'batter' ? 'Alvo Top:' : 'Alvo Bot:';
+
+        if (!drum) {
+          targetFreqDisplay.textContent = '--.-';
+          targetNoteDisplay.textContent = '--';
+          return;
+        }
+
+        const target = state.activeHead === 'batter' ? drum.batterHz : drum.resonantHz;
+        targetFreqDisplay.textContent = target.toFixed(1);
+        targetNoteDisplay.textContent = freqToNoteInfo(target).note;
+      }
+
+      function updateReadoutUI(hz) {
+        capturedFreqEl.textContent = hz.toFixed(1);
+        capturedFreqEl.classList.remove('idle');
+
+        const noteInfo = freqToNoteInfo(hz);
+        const target = getEffectiveTargetHz(hz);
+
+        if (state.mode === 'livre' && state.livreAutoNote) {
+          targetFreqDisplay.textContent = noteInfo.nearestHz.toFixed(1);
+          targetNoteDisplay.textContent = noteInfo.note;
+        }
+
+        if (!target) {
+          heroCard.classList.remove('in-tune');
+          statusPill.textContent = 'FREQUÊNCIA CAPTADA';
+          noteMetaEl.textContent = `Nota próxima: ${noteInfo.note} (${noteInfo.cents >= 0 ? '+' : ''}${noteInfo.cents} cents)`;
+          meterNeedle.classList.remove('visible');
+          return;
+        }
+
+        const tolerance = fineMode ? 0.5 : 1.5;
+        const deltaHz = hz - target;
+        const centsFromTarget = Math.round(1200 * Math.log2(hz / target));
+
+        const signHz = deltaHz >= 0 ? '+' : '';
+        const signCents = centsFromTarget >= 0 ? '+' : '';
+        noteMetaEl.textContent = `Nota: ${noteInfo.note} · Desvio: ${signHz}${deltaHz.toFixed(1)} Hz (${signCents}${centsFromTarget} cents)`;
+
+        const span = fineMode ? 5 : 15;
+        const normalized = Math.max(-1, Math.min(1, deltaHz / span));
+        const percent = 50 + normalized * 46;
+        meterNeedle.style.left = `${percent}%`;
+        meterNeedle.classList.add('visible');
+
+        if (Math.abs(deltaHz) <= tolerance) {
+          heroCard.classList.add('in-tune');
+          statusPill.textContent = 'NO ALVO ✓';
+        } else if (deltaHz < 0) {
+          heroCard.classList.remove('in-tune');
+          statusPill.textContent = `APERTE ↑ (${Math.abs(deltaHz).toFixed(1)} Hz)`;
+        } else {
+          heroCard.classList.remove('in-tune');
+          statusPill.textContent = `SOLTE ↓ (${deltaHz.toFixed(1)} Hz)`;
+        }
+      }
+
+      function resetReadoutIdle() {
+        heroCard.classList.remove('in-tune');
+        capturedFreqEl.textContent = '---.-';
+        capturedFreqEl.classList.add('idle');
+        meterNeedle.classList.remove('visible');
+
+        if (state.mode === 'livre' && state.livreAutoNote) {
+          targetFreqDisplay.textContent = '--.-';
+          targetNoteDisplay.textContent = '--';
+        }
+
+        if (isListening) {
+          statusPill.textContent = 'Aguardando Golpe...';
+          noteMetaEl.textContent = state.mode === 'preset'
+            ? `Golpeie próximo a um lug (${state.activeHead === 'batter' ? 'Top' : 'Bot'})`
+            : 'Golpeie qualquer tambor para leitura livre';
+        } else {
+          statusPill.textContent = 'Microfone Desativado';
+          noteMetaEl.textContent = 'Toque em "Ativar Mic" e golpeie a pele';
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      // ============================================================
+      // KIT MODAL & 2-LEVEL DRUM CELLS ENGINE
+      // ============================================================
+      function createSmartDrumCell(typeName = 'Tom') {
+        const base = TYPE_DEFAULTS[typeName] || TYPE_DEFAULTS.Tom;
+        let inch = base.inch;
+        let lugs = base.lugs;
+        let batterHz = base.batterHz;
+        let resonantHz = base.resonantHz;
+
+        // Progressive size/pitch suggestion if that exact size already exists in draftDrums
+        if (typeName === 'Tom' && draftDrums.some(d => d.type === 'Tom' && d.inch === 10)) {
+          inch = 12; lugs = 6; batterHz = 138.6; resonantHz = 155.6;
+        } else if (typeName === 'Surdo' && draftDrums.some(d => d.type === 'Surdo' && d.inch === 14)) {
+          inch = 16; lugs = 8; batterHz = 82.4; resonantHz = 92.5;
+        }
+
+        return {
+          id: uid(),
+          type: typeName,
+          inch,
+          lugs,
+          batterHz,
+          resonantHz
+        };
+      }
+
+      function openKitModal(kitToEdit = null, autoAppendCell = false) {
+        editingKitId = kitToEdit ? kitToEdit.id : null;
+
+        if (kitToEdit) {
+          kitModalTitle.textContent = 'Editar Kit';
+          kitNameInput.value = kitToEdit.name;
+          draftDrums = kitToEdit.drums.map(d => ({ ...d }));
+          btnDuplicateKitInModal.classList.remove('hidden');
+          btnDeleteKitInModal.classList.toggle('hidden', state.kits.length <= 1);
+        } else {
+          kitModalTitle.textContent = 'Novo Kit';
+          kitNameInput.value = '';
+          draftDrums = [createSmartDrumCell('Tom')];
+          btnDuplicateKitInModal.classList.add('hidden');
+          btnDeleteKitInModal.classList.add('hidden');
+        }
+
+        if (autoAppendCell) {
+          draftDrums.push(createSmartDrumCell('Tom'));
+        }
+
+        renderKitModalCells();
+        kitModal.classList.remove('hidden');
+
+        if (!kitToEdit) {
+          setTimeout(() => kitNameInput.focus(), 60);
+        } else if (autoAppendCell) {
+          setTimeout(() => {
+            const scrollBody = kitModal.querySelector('.modal-scroll-body');
+            scrollBody.scrollTop = scrollBody.scrollHeight;
+          }, 40);
+        }
+      }
+
+      function closeKitModal() {
+        kitModal.classList.add('hidden');
+      }
+
+      function renderKitModalCells() {
+        cellsCountBadge.textContent = draftDrums.length;
+        kitDrumsCellsList.innerHTML = '';
+
+        if (draftDrums.length === 0) {
+          const emptyHint = document.createElement('div');
+          emptyHint.className = 'empty-kit-box';
+          emptyHint.textContent = 'Nenhuma célula de tambor adicionada. Use os botões acima ou "+ Adicionar Célula de Tambor".';
+          kitDrumsCellsList.appendChild(emptyHint);
+          return;
+        }
+
+        draftDrums.forEach((cell, index) => {
+          const card = document.createElement('div');
+          card.className = 'drum-cell-card';
+
+          const topNote = freqToNoteInfo(cell.batterHz).note;
+          const botNote = freqToNoteInfo(cell.resonantHz).note;
+          const relationText = computeHeadRelationText(cell.batterHz, cell.resonantHz);
+
+          card.innerHTML = `
+            <!-- Nível 1: Tipo | Polegada | Lugs | Duplicar / Excluir -->
+            <div class="cell-row-top">
+              <div class="cell-field">
+                <span class="cell-mini-label">Tambor #${index + 1}</span>
+                <select class="cell-select" data-field="type">
+                  <option value="Caixa" ${cell.type === 'Caixa' ? 'selected' : ''}>Caixa</option>
+                  <option value="Tom"   ${cell.type === 'Tom'   ? 'selected' : ''}>Tom</option>
+                  <option value="Surdo" ${cell.type === 'Surdo' ? 'selected' : ''}>Surdo</option>
+                  <option value="Bumbo" ${cell.type === 'Bumbo' ? 'selected' : ''}>Bumbo</option>
+                </select>
+              </div>
+
+              <div class="cell-field">
+                <span class="cell-mini-label">Pol (")</span>
+                <input class="cell-input mono" data-field="inch" type="number" min="6" max="32" step="1" value="${cell.inch}" />
+              </div>
+
+              <div class="cell-field">
+                <span class="cell-mini-label">Lugs</span>
+                <input class="cell-input mono" data-field="lugs" type="number" min="4" max="20" step="1" value="${cell.lugs}" />
+              </div>
+
+              <div class="cell-row-actions">
+                <button class="cell-icon-btn" data-action="duplicate" type="button" title="Duplicar tambor">⧉</button>
+                <button class="cell-icon-btn" data-action="remove" type="button" title="Remover tambor">✕</button>
+              </div>
+            </div>
+
+            <!-- Nível 2: Top (Batedeira) | Top->Bot | Bot (Resposta) -->
+            <div class="cell-row-bottom">
+              <div class="cell-field">
+                <span class="cell-mini-label">
+                  <span>Top · Batedeira</span>
+                  <span class="note-tag" data-role="top-note">${topNote}</span>
+                </span>
+                <input class="cell-input mono" data-field="batterHz" type="number" min="25" max="999" step="0.1" value="${cell.batterHz.toFixed(1)}" />
+              </div>
+
+              <button class="copy-head-btn" data-action="copy-top-to-bot" type="button" title="Copiar frequência do Top para o Bot">Top→Bot</button>
+
+              <div class="cell-field">
+                <span class="cell-mini-label">
+                  <span>Bot · Resposta</span>
+                  <span class="note-tag" data-role="bot-note">${botNote}</span>
+                </span>
+                <input class="cell-input mono" data-field="resonantHz" type="number" min="25" max="999" step="0.1" value="${cell.resonantHz.toFixed(1)}" />
+              </div>
+            </div>
+
+            <!-- Nível 3: Relação Top x Bot -->
+            <div class="cell-relation-bar">
+              <span data-role="relation-text">${escapeHtml(relationText)}</span>
+              <span data-role="specs-mini">${cell.inch}" · ${cell.lugs}L</span>
+            </div>
+          `;
+
+          // Bind events inside cell
+          const typeSelect = card.querySelector('[data-field="type"]');
+          const inchInput = card.querySelector('[data-field="inch"]');
+          const lugsInput = card.querySelector('[data-field="lugs"]');
+          const batterInput = card.querySelector('[data-field="batterHz"]');
+          const resonantInput = card.querySelector('[data-field="resonantHz"]');
+          const topNoteTag = card.querySelector('[data-role="top-note"]');
+          const botNoteTag = card.querySelector('[data-role="bot-note"]');
+          const relationBarText = card.querySelector('[data-role="relation-text"]');
+          const specsMiniEl = card.querySelector('[data-role="specs-mini"]');
+
+          typeSelect.addEventListener('change', () => {
+            const newType = typeSelect.value;
+            cell.type = newType;
+            const def = TYPE_DEFAULTS[newType];
+            if (def) {
+              cell.inch = def.inch;
+              cell.lugs = def.lugs;
+              cell.batterHz = def.batterHz;
+              cell.resonantHz = def.resonantHz;
+            }
+            renderKitModalCells();
+          });
+
+          function refreshSpecsMini() {
+            specsMiniEl.textContent = `${cell.inch}" · ${cell.lugs}L`;
+          }
+
+          inchInput.addEventListener('input', () => {
+            const v = parseInt(inchInput.value, 10);
+            if (!Number.isNaN(v)) {
+              cell.inch = v;
+              refreshSpecsMini();
+            }
+          });
+
+          lugsInput.addEventListener('input', () => {
+            const v = parseInt(lugsInput.value, 10);
+            if (!Number.isNaN(v)) {
+              cell.lugs = v;
+              refreshSpecsMini();
+            }
+          });
+
+          function refreshCellLiveNotes() {
+            const b = parseFloat(batterInput.value);
+            const r = parseFloat(resonantInput.value);
+            if (!Number.isNaN(b)) cell.batterHz = b;
+            if (!Number.isNaN(r)) cell.resonantHz = r;
+            topNoteTag.textContent = freqToNoteInfo(cell.batterHz).note;
+            botNoteTag.textContent = freqToNoteInfo(cell.resonantHz).note;
+            relationBarText.textContent = computeHeadRelationText(cell.batterHz, cell.resonantHz);
+          }
+
+          batterInput.addEventListener('input', refreshCellLiveNotes);
+          resonantInput.addEventListener('input', refreshCellLiveNotes);
+
+          card.querySelector('[data-action="copy-top-to-bot"]').addEventListener('click', () => {
+            cell.resonantHz = cell.batterHz;
+            resonantInput.value = cell.resonantHz.toFixed(1);
+            refreshCellLiveNotes();
+          });
+
+          card.querySelector('[data-action="duplicate"]').addEventListener('click', () => {
+            const copy = { ...cell, id: uid() };
+            draftDrums.splice(index + 1, 0, copy);
+            renderKitModalCells();
+          });
+
+          card.querySelector('[data-action="remove"]').addEventListener('click', () => {
+            draftDrums.splice(index, 1);
+            renderKitModalCells();
+          });
+
+          kitDrumsCellsList.appendChild(card);
+        });
+      }
+
+      // Quick type buttons inside modal
+      document.querySelectorAll('.quick-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const typeName = btn.dataset.addType;
+          draftDrums.push(createSmartDrumCell(typeName));
+          renderKitModalCells();
+          const scrollBody = kitModal.querySelector('.modal-scroll-body');
+          scrollBody.scrollTop = scrollBody.scrollHeight;
+        });
+      });
+
+      document.getElementById('btnAddGenericCell').addEventListener('click', () => {
+        draftDrums.push(createSmartDrumCell('Tom'));
+        renderKitModalCells();
+        const scrollBody = kitModal.querySelector('.modal-scroll-body');
+        scrollBody.scrollTop = scrollBody.scrollHeight;
+      });
+
+      document.getElementById('btnSaveKitModal').addEventListener('click', () => {
+        const name = kitNameInput.value.trim() || `Kit ${state.kits.length + 1}`;
+        const sanitizedDrums = draftDrums.map(d => ({
+          id: d.id || uid(),
+          type: d.type || 'Tom',
+          inch: Math.max(6, Math.min(32, parseInt(d.inch, 10) || 10)),
+          lugs: Math.max(4, Math.min(20, parseInt(d.lugs, 10) || 6)),
+          batterHz: Math.max(25, Math.min(999, Math.round((parseFloat(d.batterHz) || 150) * 10) / 10)),
+          resonantHz: Math.max(25, Math.min(999, Math.round((parseFloat(d.resonantHz) || 170) * 10) / 10))
+        }));
+
+        if (editingKitId) {
+          const kit = state.kits.find(k => k.id === editingKitId);
+          if (kit) {
+            kit.name = name;
+            kit.drums = sanitizedDrums;
+            if (!kit.drums.some(d => d.id === state.activeDrumId)) {
+              state.activeDrumId = kit.drums[0] ? kit.drums[0].id : null;
+            }
+          }
+        } else {
+          const newKit = {
+            id: uid(),
+            name,
+            drums: sanitizedDrums
+          };
+          state.kits.push(newKit);
+          state.activeKitId = newKit.id;
+          state.activeDrumId = sanitizedDrums[0] ? sanitizedDrums[0].id : null;
+        }
+
+        lastCapturedHz = null;
+        saveState();
+        closeKitModal();
+        renderAllUI();
+      });
+
+      btnDuplicateKitInModal.addEventListener('click', () => {
+        const baseName = kitNameInput.value.trim() || 'Kit';
+        const clonedDrums = draftDrums.map(d => ({ ...d, id: uid() }));
+        const clonedKit = {
+          id: uid(),
+          name: `${baseName} (Cópia)`,
+          drums: clonedDrums
+        };
+        state.kits.push(clonedKit);
+        state.activeKitId = clonedKit.id;
+        state.activeDrumId = clonedDrums[0] ? clonedDrums[0].id : null;
+        saveState();
+        closeKitModal();
+        renderAllUI();
+      });
+
+      btnDeleteKitInModal.addEventListener('click', () => {
+        if (!editingKitId || state.kits.length <= 1) return;
+        state.kits = state.kits.filter(k => k.id !== editingKitId);
+        state.activeKitId = state.kits[0].id;
+        state.activeDrumId = state.kits[0].drums[0] ? state.kits[0].drums[0].id : null;
+        saveState();
+        closeKitModal();
+        renderAllUI();
+      });
+
+      document.getElementById('btnCloseKitModal').addEventListener('click', closeKitModal);
+      document.getElementById('btnCancelKitModal').addEventListener('click', closeKitModal);
+
+      // ============================================================
+      // MICROPHONE & WEB AUDIO ENGINE
+      // ============================================================
+      async function refreshMicrophones() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const audioInputs = devices.filter(d => d.kind === 'audioinput');
+          const previousValue = micSelect.value;
+          micSelect.innerHTML = '';
+
+          if (audioInputs.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Microfone Padrão';
+            micSelect.appendChild(opt);
+            return;
+          }
+
+          audioInputs.forEach((device, idx) => {
+            const opt = document.createElement('option');
+            opt.value = device.deviceId;
+            opt.textContent = device.label || `Microfone ${idx + 1}`;
+            micSelect.appendChild(opt);
+          });
+
+          if ([...micSelect.options].some(o => o.value === previousValue)) {
+            micSelect.value = previousValue;
+          }
+        } catch (_) {}
+      }
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator) {
+            wakeLock = await navigator.wakeLock.request('screen');
+          }
+        } catch (_) {}
+      }
+
+      function releaseWakeLock() {
+        if (wakeLock) {
+          wakeLock.release().catch(() => {});
+          wakeLock = null;
+        }
+      }
+
+      async function startAudio() {
+        try {
+          const selectedDeviceId = micSelect.value;
+          const constraints = {
+            audio: {
+              deviceId: selectedDeviceId ? { exact: selectedDeviceId } : undefined,
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+              channelCount: 1
+            }
+          };
+
+          mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+          await refreshMicrophones();
+
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+          }
+
+          sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+
+          hpFilter = audioCtx.createBiquadFilter();
+          hpFilter.type = 'highpass';
+          hpFilter.Q.value = 0.85;
+
+          lpFilter = audioCtx.createBiquadFilter();
+          lpFilter.type = 'lowpass';
+          lpFilter.Q.value = 0.85;
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 16384;
+          analyser.smoothingTimeConstant = 0.25;
+
+          applyFilterSettings();
+
+          sourceNode.connect(hpFilter);
+          hpFilter.connect(lpFilter);
+          lpFilter.connect(analyser);
+
+          freqDataBuffer = new Float32Array(analyser.frequencyBinCount);
+          isListening = true;
+          lastCapturedHz = null;
+          btnMic.classList.add('listening');
+          btnMicText.textContent = 'Pausar Mic';
+          statusDot.classList.add('active');
+          resizeCanvas();
+          resetReadoutIdle();
+          requestWakeLock();
+          renderLoop();
+        } catch (err) {
+          statusPill.textContent = 'Erro de Permissão de Áudio';
+          noteMetaEl.textContent = 'Permita o acesso ao microfone no navegador';
+        }
+      }
+
+      function stopAudio() {
+        isListening = false;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        if (audioCtx) {
+          audioCtx.close().catch(() => {});
+          audioCtx = null;
+        }
+        freqDataBuffer = null;
+        btnMic.classList.remove('listening');
+        btnMicText.textContent = 'Ativar Mic';
+        statusDot.classList.remove('active');
+        releaseWakeLock();
+        resetReadoutIdle();
+        drawEmptyRTA();
+      }
+
+      function applyFilterSettings() {
+        if (!hpFilter || !lpFilter || !audioCtx) return;
+        const profile = FILTER_PROFILES[currentFilter];
+        hpFilter.frequency.setValueAtTime(profile.hp, audioCtx.currentTime);
+        lpFilter.frequency.setValueAtTime(profile.lp, audioCtx.currentTime);
+      }
+
+      function detectFundamentalHz(freqData, sampleRate, fftSize) {
+        const profile = FILTER_PROFILES[currentFilter];
+        let searchMinHz = profile.minHz;
+        let searchMaxHz = profile.maxHz;
+
+        const target = getEffectiveTargetHz(null);
+        if (target && state.mode === 'preset') {
+          searchMinHz = Math.min(searchMinHz, Math.max(25, target * 0.65));
+          searchMaxHz = Math.max(searchMaxHz, Math.min(1150, target * 1.45));
+        }
+
+        const binWidth = sampleRate / fftSize;
+        const minBin = Math.max(2, Math.floor(searchMinHz / binWidth));
+        const maxBin = Math.min(freqData.length - 3, Math.ceil(searchMaxHz / binWidth));
+
+        let peakBin = -1;
+        let peakDb = -Infinity;
+
+        for (let i = minBin; i <= maxBin; i++) {
+          if (freqData[i] > peakDb) {
+            peakDb = freqData[i];
+            peakBin = i;
+          }
+        }
+
+        if (peakBin <= 0 || peakDb < gateDb) {
+          return { hz: null, peakDb };
+        }
+
+        // Sub-harmonic check (0.5x) to prevent locking onto 2nd overtone
+        const halfBin = Math.round(peakBin / 2);
+        if (halfBin >= minBin) {
+          let bestSubBin = halfBin;
+          for (let j = halfBin - 2; j <= halfBin + 2; j++) {
+            if (j >= minBin && freqData[j] > freqData[bestSubBin]) {
+              bestSubBin = j;
+            }
+          }
+          if (freqData[bestSubBin] >= peakDb - 9 && freqData[bestSubBin] >= gateDb) {
+            peakBin = bestSubBin;
+            peakDb = freqData[bestSubBin];
+          }
+        }
+
+        // Parabolic sub-bin interpolation
+        const y1 = Math.pow(10, freqData[peakBin - 1] / 20);
+        const y2 = Math.pow(10, freqData[peakBin] / 20);
+        const y3 = Math.pow(10, freqData[peakBin + 1] / 20);
+        const denom = (y1 - 2 * y2 + y3);
+        let delta = 0;
+        if (Math.abs(denom) > 1e-12) {
+          delta = 0.5 * (y1 - y3) / denom;
+          delta = Math.max(-0.5, Math.min(0.5, delta));
+        }
+
+        const exactHz = (peakBin + delta) * binWidth;
+        return { hz: exactHz, peakDb };
+      }
+
+      function renderLoop() {
+        if (!isListening || !analyser || !audioCtx) return;
+
+        if (!freqDataBuffer || freqDataBuffer.length !== analyser.frequencyBinCount) {
+          freqDataBuffer = new Float32Array(analyser.frequencyBinCount);
+        }
+        const freqData = freqDataBuffer;
+        analyser.getFloatFrequencyData(freqData);
+
+        const now = performance.now();
+        const { hz, peakDb } = detectFundamentalHz(freqData, audioCtx.sampleRate, analyser.fftSize);
+
+        if (isCalibrating) {
+          calibrationSamples.push(peakDb);
+          if (calibrationSamples.length >= 45) {
+            const valid = calibrationSamples.filter(v => Number.isFinite(v));
+            if (valid.length > 0) {
+              const maxNoise = Math.max(...valid);
+              gateDb = Math.max(-68, Math.min(-18, Math.round(maxNoise + 6)));
+              gateSlider.value = gateDb;
+              gateValueLabel.textContent = `${gateDb} dB`;
+            }
+            isCalibrating = false;
+            calibrationSamples = [];
+            btnCalibrate.textContent = 'Calibrar Ruído';
+          }
+        }
+
+        if (hz !== null) {
+          const isNewStrike = (now - lastCaptureTime > 380) || !holdMode;
+          if (isNewStrike || lastCapturedHz === null) {
+            lastCapturedHz = hz;
+            lastCaptureTime = now;
+            updateReadoutUI(hz);
+          }
+          rtaPeakInfo.textContent = `Pico: ${hz.toFixed(1)} Hz (${Math.round(peakDb)} dB)`;
+        } else {
+          rtaPeakInfo.textContent = 'Pico: -- Hz';
+          if (lastCapturedHz !== null) {
+            const holdDuration = holdMode ? 4500 : 450;
+            if (now - lastCaptureTime > holdDuration) {
+              lastCapturedHz = null;
+              resetReadoutIdle();
+            }
+          }
+        }
+
+        drawRTA(freqData, audioCtx.sampleRate, analyser.fftSize, hz || lastCapturedHz);
+        rafId = requestAnimationFrame(renderLoop);
+      }
+
+      // ============================================================
+      // RTA SPECTRUM VISUALIZER
+      // ============================================================
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = rtaCanvas.getBoundingClientRect();
+        rtaCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        rtaCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function freqToLogX(freq, width, minF = 30, maxF = 1100) {
+        const clamped = Math.max(minF, Math.min(maxF, freq));
+        const ratio = Math.log(clamped / minF) / Math.log(maxF / minF);
+        return ratio * width;
+      }
+
+      function drawTargetMarker(width, height) {
+        const target = getEffectiveTargetHz(lastCapturedHz);
+        if (!target) return;
+        const x = freqToLogX(target, width);
+
+        canvasCtx.save();
+        canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        canvasCtx.lineWidth = 1.2;
+        canvasCtx.setLineDash([4, 4]);
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(x, 0);
+        canvasCtx.lineTo(x, height);
+        canvasCtx.stroke();
+
+        canvasCtx.fillStyle = '#a1a1aa';
+        canvasCtx.font = '600 10px -apple-system, sans-serif';
+        const label = `ALVO ${target.toFixed(0)}Hz`;
+        const labelX = Math.min(width - 62, Math.max(4, x + 4));
+        canvasCtx.fillText(label, labelX, 13);
+        canvasCtx.restore();
+      }
+
+      function drawEmptyRTA() {
+        resizeCanvas();
+        const width = rtaCanvas.getBoundingClientRect().width;
+        const height = rtaCanvas.getBoundingClientRect().height;
+        canvasCtx.clearRect(0, 0, width, height);
+        drawTargetMarker(width, height);
+      }
+
+      function drawRTA(freqData, sampleRate, fftSize, activeHz) {
+        const width = rtaCanvas.getBoundingClientRect().width;
+        const height = rtaCanvas.getBoundingClientRect().height;
+        canvasCtx.clearRect(0, 0, width, height);
+
+        const gridFreqs = [50, 100, 150, 200, 300, 500, 800];
+        canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        canvasCtx.lineWidth = 1;
+        gridFreqs.forEach(f => {
+          const gx = freqToLogX(f, width);
+          canvasCtx.beginPath();
+          canvasCtx.moveTo(gx, 0);
+          canvasCtx.lineTo(gx, height);
+          canvasCtx.stroke();
+        });
+
+        const binWidth = sampleRate / fftSize;
+        const minDb = -95;
+        const maxDb = -10;
+
+        canvasCtx.beginPath();
+        canvasCtx.moveTo(0, height);
+
+        const steps = 160;
+        for (let i = 0; i <= steps; i++) {
+          const ratio = i / steps;
+          const freq = 30 * Math.pow(1100 / 30, ratio);
+          const bin = Math.min(freqData.length - 1, Math.max(0, Math.round(freq / binWidth)));
+          const db = freqData[bin];
+          const norm = Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb)));
+          const x = ratio * width;
+          const y = height - norm * (height - 14);
+          canvasCtx.lineTo(x, y);
+        }
+
+        canvasCtx.lineTo(width, height);
+        canvasCtx.closePath();
+
+        const grad = canvasCtx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+        canvasCtx.fillStyle = grad;
+        canvasCtx.fill();
+
+        canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        canvasCtx.lineWidth = 1.4;
+        canvasCtx.stroke();
+
+        drawTargetMarker(width, height);
+
+        if (activeHz) {
+          const px = freqToLogX(activeHz, width);
+          canvasCtx.strokeStyle = '#ffffff';
+          canvasCtx.lineWidth = 1.8;
+          canvasCtx.beginPath();
+          canvasCtx.moveTo(px, 0);
+          canvasCtx.lineTo(px, height);
+          canvasCtx.stroke();
+        }
+      }
+
+      // ============================================================
+      // MAIN UI EVENT LISTENERS
+      // ============================================================
+      btnMic.addEventListener('click', () => {
+        if (isListening) stopAudio();
+        else startAudio();
+      });
+
+      btnModeLivre.addEventListener('click', () => {
+        state.mode = 'livre';
+        lastCapturedHz = null;
+        saveState();
+        renderAllUI();
+      });
+
+      btnModePreset.addEventListener('click', () => {
+        state.mode = 'preset';
+        lastCapturedHz = null;
+        saveState();
+        renderAllUI();
+      });
+
+      kitSelect.addEventListener('change', () => {
+        state.activeKitId = kitSelect.value;
+        const kit = getActiveKit();
+        state.activeDrumId = kit.drums[0] ? kit.drums[0].id : null;
+        lastCapturedHz = null;
+        saveState();
+        renderAllUI();
+      });
+
+      btnNewKit.addEventListener('click', () => openKitModal(null, false));
+      btnEditKit.addEventListener('click', () => openKitModal(getActiveKit(), false));
+      btnQuickEditKit.addEventListener('click', () => openKitModal(getActiveKit(), false));
+      btnAddFirstDrum.addEventListener('click', () => openKitModal(getActiveKit(), true));
+
+      document.getElementById('headTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.head-btn');
+        if (!btn) return;
+        state.activeHead = btn.dataset.head;
+        lastCapturedHz = null;
+        saveState();
+        renderAllUI();
+      });
+
+      btnTargetDown.addEventListener('click', () => {
+        const current = getEffectiveTargetHz();
+        if (!current) return;
+        const step = fineMode ? 0.5 : 1.0;
+        setEffectiveTargetHz(current - step);
+      });
+
+      btnTargetUp.addEventListener('click', () => {
+        const current = getEffectiveTargetHz();
+        if (!current) return;
+        const step = fineMode ? 0.5 : 1.0;
+        setEffectiveTargetHz(current + step);
+      });
+
+      btnTargetEdit.addEventListener('click', () => {
+        const current = getEffectiveTargetHz() || state.livreManualTargetHz || 150.0;
+        const input = prompt('Digite a frequência alvo desejada em Hz:', current.toFixed(1));
+        if (input !== null) {
+          const parsed = parseFloat(input.replace(',', '.'));
+          if (!Number.isNaN(parsed) && parsed >= 25 && parsed <= 999) {
+            setEffectiveTargetHz(parsed);
+          }
+        }
+      });
+
+      btnLivreRefMode.addEventListener('click', () => {
+        state.livreAutoNote = !state.livreAutoNote;
+        saveState();
+        renderAllUI();
+      });
+
+      btnAutoFilter.addEventListener('click', () => {
+        state.autoFilterByDrum = !state.autoFilterByDrum;
+        saveState();
+        if (state.autoFilterByDrum) {
+          syncAutoFilterForActiveDrum();
+        } else {
+          setFilterProfile(currentFilter, false);
+        }
+      });
+
+      document.getElementById('filterRow').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-btn');
+        if (!btn) return;
+        setFilterProfile(btn.dataset.filter, true);
+      });
+
+      btnFineMode.addEventListener('click', () => {
+        fineMode = !fineMode;
+        btnFineMode.classList.toggle('active', fineMode);
+        renderAllUI();
+      });
+
+      btnHoldMode.addEventListener('click', () => {
+        holdMode = !holdMode;
+        btnHoldMode.classList.toggle('active', holdMode);
+      });
+
+      gateSlider.addEventListener('input', (e) => {
+        gateDb = parseInt(e.target.value, 10);
+        gateValueLabel.textContent = `${gateDb} dB`;
+      });
+
+      micSelect.addEventListener('change', () => {
+        if (isListening) {
+          stopAudio();
+          startAudio();
+        }
+      });
+
+      btnCalibrate.addEventListener('click', () => {
+        if (!isListening) {
+          alert('Ative o microfone primeiro para calibrar o ruído ambiente.');
+          return;
+        }
+        isCalibrating = true;
+        calibrationSamples = [];
+        btnCalibrate.textContent = 'Calibrando...';
+      });
+
+      btnResetAll.addEventListener('click', () => {
+        if (!confirm('Restaurar o Kit Padrão original?')) return;
+        state = createDefaultState();
+        lastCapturedHz = null;
+        saveState();
+        renderAllUI();
+      });
+
+      window.addEventListener('resize', () => {
+        if (!isListening) drawEmptyRTA();
+        else resizeCanvas();
+      });
+
+      // Re-acquire Wake Lock when returning to the app
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && isListening) {
+          requestWakeLock();
+        }
+      });
+
+      // Register Service Worker for offline PWA usage
+      if ('serviceWorker' in navigator && window.self === window.top) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+        });
+      }
+
+      // Initial Boot
+      renderAllUI();
+      refreshMicrophones();
+    })();
+  </script>
+</body>
+</html>

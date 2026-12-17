@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DrumSuite" />
+  <title>DrumSuite — Afinador & DrumScore</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-elevated: #18181c;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --nav-h: 52px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: calc(var(--nav-h) + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 12px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: block;
+      border: 1px solid var(--border);
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .version-badge {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-dim);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      justify-self: center;
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: #fafafa;
+      color: #09090b;
+    }
+
+    .tab-btn:not([aria-selected="true"]):hover {
+      color: var(--text);
+    }
+
+    .actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .icon-btn[hidden] {
+      display: none;
+    }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .view-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--bg);
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .view-frame.active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    /* Modal de configuração */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .modal p {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: #fafafa;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: #fafafa;
+      border-color: #fafafa;
+      color: #09090b;
+    }
+
+    .btn-ghost {
+      margin-right: auto;
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+      padding-left: 4px;
+    }
+
+    .msg {
+      font-size: 12px;
+      color: #f87171;
+      min-height: 16px;
+    }
+
+    @media (max-width: 460px) {
+      .brand-name {
+        display: none;
+      }
+      .topbar {
+        gap: 6px;
+        padding-left: 10px;
+        padding-right: 8px;
+      }
+      .tab-btn {
+        padding: 6px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/icon-192.png" alt="DrumSuite" />
+        <span class="brand-name">DrumSuite</span>
+        <span class="version-badge" id="versionBadge">v1.0</span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Ferramentas">
+        <button class="tab-btn" id="tabTuner" role="tab" aria-selected="true" data-tab="tuner" type="button">Afinador</button>
+        <button class="tab-btn" id="tabScore" role="tab" aria-selected="false" data-tab="score" type="button">DrumScore</button>
+      </nav>
+
+      <div class="actions">
+        <button class="icon-btn" id="reloadBtn" type="button" title="Recarregar DrumScore" aria-label="Recarregar DrumScore" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="Configurações" aria-label="Configurações">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <iframe
+        id="tunerFrame"
+        class="view-frame active"
+        title="TuningNow — Afinador de Bateria"
+        src="./tuner/index.html"
+        allow="microphone; wake-lock; autoplay"
+      ></iframe>
+
+      <iframe
+        id="scoreFrame"
+        class="view-frame"
+        title="DrumScore"
+        allow="autoplay; fullscreen; clipboard-read; clipboard-write"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Configurações do DrumScore</h2>
+      <p>A URL padrão já vem carregada do <code>config.js</code>. Use este campo apenas se precisar testar ou apontar para outra implantação <code>/exec</code> neste aparelho.</p>
+      <div class="field">
+        <label for="scoreUrlInput">URL do Web App (/exec)</label>
+        <input id="scoreUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      </div>
+      <div class="msg" id="modalMsg"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="resetUrlBtn" type="button">Usar padrão</button>
+        <button class="btn" id="cancelModalBtn" type="button">Cancelar</button>
+        <button class="btn btn-primary" id="saveUrlBtn" type="button">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var OVERRIDE_KEY = 'DRUMSCORE_PWA_WEBAPP_URL';
+      var TAB_KEY = 'DRUMSUITE_LAST_TAB';
+
+      var cfg = window.DRUM_SUITE_CONFIG || {};
+      var versionBadge = document.getElementById('versionBadge');
+      var tabTuner = document.getElementById('tabTuner');
+      var tabScore = document.getElementById('tabScore');
+      var tunerFrame = document.getElementById('tunerFrame');
+      var scoreFrame = document.getElementById('scoreFrame');
+      var reloadBtn = document.getElementById('reloadBtn');
+      var settingsBtn = document.getElementById('settingsBtn');
+      var settingsModal = document.getElementById('settingsModal');
+      var scoreUrlInput = document.getElementById('scoreUrlInput');
+      var modalMsg = document.getElementById('modalMsg');
+      var resetUrlBtn = document.getElementById('resetUrlBtn');
+      var cancelModalBtn = document.getElementById('cancelModalBtn');
+      var saveUrlBtn = document.getElementById('saveUrlBtn');
+
+      var scoreLoaded = false;
+
+      if (cfg.version) {
+        versionBadge.textContent = cfg.version;
+      }
+
+      function getScoreUrl() {
+        try {
+          var saved = (localStorage.getItem(OVERRIDE_KEY) || '').trim();
+          if (saved && saved.indexOf('https://script.google.com/') === 0) return saved;
+        } catch (e) {}
+        return (cfg.drumScoreUrl || '').trim();
+      }
+
+      function ensureScoreLoaded(forceReload) {
+        if (!scoreLoaded || forceReload) {
+          scoreFrame.src = './score/index.html';
+          scoreLoaded = true;
+        }
+      }
+
+      function switchTab(tab) {
+        var isScore = tab === 'score';
+        tabTuner.setAttribute('aria-selected', String(!isScore));
+        tabScore.setAttribute('aria-selected', String(isScore));
+        tunerFrame.classList.toggle('active', !isScore);
+        scoreFrame.classList.toggle('active', isScore);
+        reloadBtn.hidden = !isScore;
+
+        if (isScore) {
+          ensureScoreLoaded(false);
+        }
+
+        try {
+          localStorage.setItem(TAB_KEY, tab);
+        } catch (e) {}
+
+        if (location.hash !== '#' + tab) {
+          history.replaceState(null, '', '#' + tab);
+        }
+      }
+
+      tabTuner.addEventListener('click', function () { switchTab('tuner'); });
+      tabScore.addEventListener('click', function () { switchTab('score'); });
+
+      reloadBtn.addEventListener('click', function () {
+        ensureScoreLoaded(true);
+      });
+
+      function openModal() {
+        modalMsg.textContent = '';
+        scoreUrlInput.value = getScoreUrl();
+        settingsModal.hidden = false;
+        setTimeout(function () { scoreUrlInput.focus(); }, 30);
+      }
+
+      function closeModal() {
+        settingsModal.hidden = true;
+      }
+
+      settingsBtn.addEventListener('click', openModal);
+      cancelModalBtn.addEventListener('click', closeModal);
+      settingsModal.addEventListener('click', function (ev) {
+        if (ev.target === settingsModal) closeModal();
+      });
+
+      resetUrlBtn.addEventListener('click', function () {
+        try { localStorage.removeItem(OVERRIDE_KEY); } catch (e) {}
+        scoreUrlInput.value = (cfg.drumScoreUrl || '').trim();
+        modalMsg.textContent = '';
+        if (scoreLoaded) ensureScoreLoaded(true);
+        closeModal();
+      });
+
+      saveUrlBtn.addEventListener('click', function () {
+        var val = (scoreUrlInput.value || '').trim();
+        if (!val || val.indexOf('https://script.google.com/') !== 0 || val.indexOf('/exec') === -1) {
+          modalMsg.textContent = 'Informe uma URL válida terminada em /exec do Google Apps Script.';
+          return;
+        }
+        try {
+          localStorage.setItem(OVERRIDE_KEY, val);
+        } catch (e) {}
+        modalMsg.textContent = '';
+        ensureScoreLoaded(true);
+        closeModal();
+      });
+
+      window.addEventListener('hashchange', function () {
+        var h = (location.hash || '').replace('#', '');
+        if (h === 'tuner' || h === 'score') switchTab(h);
+      });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+
+      // Aba inicial: #hash > última salva > config.defaultTab
+      var initialTab = (location.hash || '').replace('#', '');
+      if (initialTab !== 'tuner' && initialTab !== 'score') {
+        try { initialTab = localStorage.getItem(TAB_KEY) || ''; } catch (e) { initialTab = ''; }
+      }
+      if (initialTab !== 'tuner' && initialTab !== 'score') {
+        initialTab = cfg.defaultTab === 'score' ? 'score' : 'tuner';
+      }
+      switchTab(initialTab);
+    })();
+  </script>
+</body>
+</html>

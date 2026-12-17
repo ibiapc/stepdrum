@@ -1,0 +1,50 @@
+{
+  "name": "DrumSuite — TuningNow & DrumScore",
+  "short_name": "DrumSuite",
+  "description": "Suíte unificada para bateristas: afinador acústico por frequência (TuningNow) e montagem/estudo de músicas e padrões (DrumScore).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "lang": "pt-BR",
+  "categories": [
+    "music",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Afinador (TuningNow)",
+      "short_name": "Afinador",
+      "url": "./index.html#tuner",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "DrumScore",
+      "short_name": "DrumScore",
+      "url": "./index.html#score",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

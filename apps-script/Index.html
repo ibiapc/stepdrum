@@ -1,0 +1,4576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DrumScore V14.5 — Chick Virtuosity</title>
+<style>
+:root{
+  --bg:#0f1115;--panel:#171a21;--panel2:#1e232c;--text:#f3f5f7;--muted:#9ba5b1;
+  --accent:#4db2ff;--border:#313844;--active:#225a84;--danger:#e66b6b;--ok:#73d69a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}
+button{border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:9px;padding:8px 11px;cursor:pointer}
+button:hover{border-color:#566476}
+button.primary{background:var(--accent);color:#07111a;border-color:transparent;font-weight:750}
+button.danger{border-color:#704545;color:#ffdada}
+.adminAccessBtn{margin-left:auto}
+button:disabled{opacity:.5;cursor:wait}
+input,select{background:#101319;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px}
+.appShell{max-width:1500px;margin:auto;padding:14px}
+.syncBadge{position:fixed;right:14px;bottom:14px;z-index:200;background:#11151b;border:1px solid var(--border);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:12px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
+.syncBadge.ok{color:var(--ok)}.syncBadge.err{color:#ff9d9d}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand h1{font-size:20px;margin:0}.brand .sub{color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border)}
+.cardBody{padding:14px}.hidden{display:none!important}
+.hero{padding:26px 18px;text-align:center}.hero h2{font-size:24px;margin:0 0 7px}.hero p{margin:0 auto;color:var(--muted);max-width:670px}
+.modeCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px;text-align:left}
+.modeCard{background:#11151b;border:1px solid var(--border);border-radius:13px;padding:16px}.modeCard h3{margin:0 0 5px}.modeCard p{color:var(--muted);min-height:40px}
+.libraryGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.songCard{background:#12161c;border:1px solid var(--border);border-radius:12px;padding:13px;cursor:pointer}.songCard:hover{border-color:#566476}
+.songTitle{font-size:16px;font-weight:800}.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.badge{display:inline-flex;border:1px solid var(--border);border-radius:999px;padding:3px 7px;color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab.active{background:var(--accent);color:#07111a;border-color:transparent;font-weight:750}
+.section{background:#12161c;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.sectionHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--border)}
+.patternList{padding:7px}.patternRow{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:9px;border-radius:9px}.patternRow:hover{background:#171c23}
+.patternIcon{width:36px;height:36px;border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.patternName{font-weight:700}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:10px}
+.timeline{display:flex;flex-direction:column;gap:8px}.timelineItem{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;background:#12161c;border:1px solid var(--border);border-radius:11px;padding:10px}
+.orderNum{width:28px;height:28px;border-radius:50%;background:#202833;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.studentPattern{cursor:pointer}.studentPattern:hover{border-color:#566476}
+.notice{background:#11151b;border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--muted);margin-bottom:14px}
+.editorHeader{position:sticky;top:0;z-index:30;background:rgba(15,17,21,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:10px 14px;margin:-14px -14px 14px}
+.editorTitle{font-weight:800;font-size:16px;margin-bottom:7px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.inline{display:flex;align-items:center;gap:6px;background:var(--panel);padding:6px 9px;border-radius:9px;border:1px solid var(--border)}
+input[type=number]{width:70px}
+#bpm[readonly]{opacity:.75;cursor:default}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);padding:10px 13px;border-top:1px solid var(--border)}.legend b{color:var(--text)}
+.editorWrap{overflow:auto;max-height:62vh}.grid{display:grid;min-width:max-content}
+.cell,.inst,.headCell{height:34px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;user-select:none}
+.inst{position:sticky;left:0;z-index:8;width:142px;justify-content:flex-start;padding-left:10px;background:#151920;font-weight:650}
+.headCell{background:#151920;color:var(--muted);font-size:11px;position:sticky;top:0;z-index:6}.headCell.instHead{left:0;z-index:10;color:var(--text);justify-content:flex-start;padding-left:10px}
+.step{width:34px;background:#171a21;position:relative}.editable .step{cursor:pointer}.readonly .step{cursor:default}
+.step.beat{background:#1c212a}.step.measureStart{border-left:2px solid #566170}.step.active{background:var(--active)}
+.step.playing::after{content:"";position:absolute;inset:1px;border:2px solid #ffd45c;border-radius:5px;pointer-events:none}
+.step .mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;line-height:1;font-weight:900;font-size:15px;color:#f4f7fb}
+.step[data-art=normal] .mark{font-size:16px}
+.step[data-art=ghost] .mark{opacity:.72;font-size:13px;color:#eef4fb}
+.step[data-art=accent] .mark{font-size:13px;color:#ffd45c}
+.step[data-inst=snare][data-art=accent] .mark{font-size:12px;color:#ffe38d}
+.step[data-inst=crash][data-art=accent] .mark{font-size:12px;color:#f4f7fb}
+.step[data-inst=crash][data-art=swell] .mark{font-size:12px;color:#9fe0ff}
+.step[data-art=flam] .mark{font-size:12px;color:#ffb091;letter-spacing:-1px}
+.step[data-art=bell] .mark{font-size:11px;color:#9fe0ff}
+.step[data-art=chick] .mark{font-size:11px;color:#fff4dc}
+.status{padding:9px 13px;color:var(--muted);border-top:1px solid var(--border)}.sourceNote{font-size:11px;color:var(--muted);margin-top:10px}
+.modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}
+.modalBox{width:min(620px,96vw);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:16px}
+.modalHead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--panel);z-index:2}
+.modalBody{padding:14px}.modalBody label.field{display:block;margin-bottom:11px}.modalBody label.field span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.modalBody label.field input,.modalBody label.field select{width:100%}
+.pieceActions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pieceList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pieceItem{display:flex;align-items:center;gap:10px;background:#11151b;border:1px solid var(--border);border-radius:10px;padding:10px 11px;cursor:pointer}
+.pieceItem input{width:18px;height:18px;accent-color:var(--accent)}
+.counterBadge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#101319;border:1px solid var(--border);font-size:11px;color:var(--muted)}
+
+.songHeadingRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.songHeadingRow h1{margin:0}
+.songKitInline{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.songKitInline select{padding:5px 8px;min-width:104px}
+
+@media(max-width:720px){
+  .appShell{padding:8px}.modeCards{grid-template-columns:1fr}.patternRow{grid-template-columns:40px 1fr}.patternRow .actions{grid-column:2}
+  .timelineItem{grid-template-columns:32px 1fr}.timelineItem .actions{grid-column:2}.inst{width:112px;font-size:12px}.step{width:31px}
+}
+@media(max-width:560px){.pieceList{grid-template-columns:1fr}}
+
+
+/* =========================================================
+   V14.5 DEV — CHICK VIRTUOSITY
+   Retrato: maior legibilidade e toque.
+   Paisagem: maior densidade e aproveitamento da grade.
+   ========================================================= */
+.grid{
+  --grid-inst-width:142px;
+  --grid-step-width:34px;
+  --grid-cell-height:34px;
+}
+.cell,.inst,.headCell{height:var(--grid-cell-height)}
+.inst{width:var(--grid-inst-width)}
+.step{width:var(--grid-step-width)}
+
+@media (max-width:720px) and (orientation:portrait){
+  .appShell{padding:10px}
+  .topbar{gap:8px;margin-bottom:10px}
+  .brand h1{font-size:18px;line-height:1.1}
+  .brand .sub{font-size:12px}
+  .actions{gap:6px}
+  button{min-height:40px;padding:8px 11px}
+
+  .notice{padding:9px 10px;margin-bottom:10px;font-size:12px;line-height:1.35}
+  .card{border-radius:12px;margin-bottom:10px}
+  .cardHead{padding:9px 10px}
+  .cardBody{padding:10px}
+
+  .libraryGrid{grid-template-columns:1fr;gap:9px}
+  .songCard{min-height:82px;padding:12px}
+  .songTitle{font-size:17px}
+  .meta{font-size:13px}
+  .badges{gap:6px;margin-top:8px}
+  .badge{padding:4px 7px;font-size:11px}
+
+  .songHeadingRow{gap:7px;margin-top:6px}
+  .songKitInline{font-size:12px}
+  .songKitInline select{min-width:96px;padding:6px 8px}
+
+  .editorHeader{padding:9px 10px;margin:-10px -10px 9px}
+  .editorTitle{font-size:16px;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toolbar{gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .toolbar>*{flex:0 0 auto}
+  .toolbar button{min-height:38px;padding:7px 10px;font-size:13px}
+  label.inline{min-height:38px;padding:6px 9px}
+  input[type=number]{width:64px}
+
+  .editorWrap{max-height:calc(100vh - 190px);-webkit-overflow-scrolling:touch}
+  .grid{--grid-inst-width:104px;--grid-step-width:40px;--grid-cell-height:40px}
+  .inst{padding-left:9px;font-size:13px;font-weight:750}
+  .headCell{font-size:11px}
+  .headCell.instHead{padding-left:9px}
+  .step .mark{font-size:17px}
+  .legend{gap:10px;padding:8px 10px;font-size:11px}
+  .status{padding:9px 10px;font-size:12px}
+  .sourceNote{font-size:10px;margin-top:7px}
+}
+
+@media (orientation:landscape) and (max-height:650px){
+  body{font-size:12px}
+  .appShell{max-width:none;padding:5px 7px}
+
+  .topbar{gap:7px;flex-wrap:nowrap;margin-bottom:6px}
+  .brand{min-width:0}
+  .brand h1{font-size:16px;line-height:1.05}
+  .brand .sub{font-size:10px;margin-top:1px}
+  .actions{gap:4px;flex-wrap:nowrap}
+  button{min-height:29px;padding:4px 8px;border-radius:7px;font-size:11px}
+
+  .notice{padding:5px 7px;margin-bottom:6px;border-radius:8px;font-size:9.5px;line-height:1.2}
+  .card{border-radius:9px;margin-bottom:6px}
+  .cardHead{padding:5px 7px}
+  .cardBody{padding:6px}
+
+  .libraryGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .songCard{min-height:70px;padding:8px;border-radius:9px}
+  .songTitle{font-size:14px}
+  .meta{font-size:10.5px;margin-top:2px}
+  .badges{gap:4px;margin-top:5px}
+  .badge{padding:2px 6px;font-size:9px}
+
+  .songHeadingRow{gap:5px;flex-wrap:nowrap;margin-top:3px}
+  .songHeadingRow h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+  .songKitInline{font-size:9.5px;white-space:nowrap}
+  .songKitInline select{min-width:82px;padding:3px 5px}
+
+  .tabs{gap:4px;margin-bottom:6px;flex-wrap:nowrap}
+  .section{margin-bottom:6px}
+  .sectionHead{padding:6px 7px}
+  .patternList{padding:4px}
+  .patternRow{padding:5px;gap:6px}
+  .timeline{gap:4px}
+  .timelineItem{padding:5px;gap:6px}
+
+  /* Editor horizontal mais compacto — aprovado no protótipo */
+  .editorHeader{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-height:35px;
+    padding:4px 6px;
+    margin:-5px -7px 4px;
+  }
+  .editorTitle{
+    width:170px;
+    flex:0 0 170px;
+    margin:0;
+    font-size:11.5px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .toolbar{
+    flex:1;
+    min-width:0;
+    gap:4px;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    padding-bottom:1px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .toolbar>*{flex:0 0 auto}
+  .toolbar button{min-height:27px;padding:3px 7px;font-size:10px}
+  label.inline{min-height:27px;padding:3px 6px;font-size:10px}
+  input[type=number]{width:50px;padding:3px 4px}
+
+
+  .editorWrap{
+    max-height:calc(100vh - 75px);
+    -webkit-overflow-scrolling:touch;
+  }
+  .grid{
+    --grid-inst-width:88px;
+    --grid-step-width:29px;
+    --grid-cell-height:23px;
+  }
+  .inst{padding-left:6px;font-size:9.5px;font-weight:750}
+  .headCell{font-size:8px}
+  .headCell.instHead{padding-left:6px}
+  .step .mark{font-size:12px}
+  .step[data-art=normal] .mark{font-size:13px}
+  .step[data-art=ghost] .mark{font-size:10px}
+  .step[data-art=accent] .mark,
+  .step[data-art=flam] .mark,
+  .step[data-art=bell] .mark,
+  .step[data-art=chick] .mark,
+  .step[data-inst=crash][data-art=swell] .mark{font-size:9px}
+  .step[data-inst=snare][data-art=accent] .mark,
+  .step[data-inst=crash][data-art=accent] .mark{font-size:8px}
+
+  #gridCard .cardHead{padding:4px 7px;font-size:10px}
+  .legend{gap:6px;padding:4px 7px;font-size:8.5px}
+  .status{padding:4px 7px;font-size:9px}
+  .sourceNote{font-size:8.5px;margin-top:3px}
+
+  .modal{padding:7px}
+  .modalBox{max-height:95vh}
+  .modalHead{padding:7px 9px}
+  .modalBody{padding:8px}
+}
+
+/* Celulares com pouca altura útil em paisagem: compactação adicional. */
+@media (orientation:landscape) and (max-height:380px){
+  .appShell{padding-top:4px;padding-bottom:4px}
+
+  .editorHeader{
+    min-height:31px;
+    gap:5px;
+    padding:3px 5px;
+    margin:-4px -7px 3px;
+  }
+  .editorTitle{
+    width:150px;
+    flex-basis:150px;
+    font-size:10.5px;
+  }
+  .toolbar{gap:3px}
+  .toolbar button{min-height:25px;padding:2px 6px;font-size:9px}
+  label.inline{min-height:25px;padding:2px 5px;font-size:9px}
+  input[type=number]{width:46px;padding:2px 3px}
+
+  .editorWrap{max-height:calc(100vh - 62px)}
+  .grid{
+    --grid-inst-width:86px;
+    --grid-step-width:28px;
+    --grid-cell-height:21px;
+  }
+  .inst{font-size:9px;padding-left:5px}
+  .headCell{font-size:7.5px}
+  .headCell.instHead{padding-left:5px}
+  .step .mark{font-size:11px}
+  #gridCard .cardHead{padding:3px 6px;font-size:9px}
+  .legend{padding:3px 6px;font-size:8px}
+  .status{padding:3px 6px;font-size:8.5px}
+  .sourceNote{font-size:8px;margin-top:2px}
+}
+
+
+/* =========================================================
+   V14 DEV — INTERFACE iOS MUSICAL
+   Aplicada ao projeto real em desktop, retrato e paisagem.
+   ========================================================= */
+:root{
+  --bg:#07080b;
+  --panel:rgba(19,21,27,.86);
+  --panel2:#17191f;
+  --text:#f5f4f1;
+  --muted:#9a9387;
+  --accent:#f0a63a;
+  --accent2:#ffbf63;
+  --border:rgba(255,255,255,.075);
+  --active:#f0a63a;
+  --danger:#ff6b63;
+  --ok:#79d79a;
+}
+
+html{
+  background:#07080b;
+}
+
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 50% -18%,rgba(240,166,58,.115),transparent 34%),
+    radial-gradient(circle at 88% 10%,rgba(255,191,99,.065),transparent 22%),
+    linear-gradient(180deg,#0b0c10 0%,#07080b 72%);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;
+}
+
+button,input,select{
+  -webkit-tap-highlight-color:transparent;
+}
+
+button{
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.055);
+  color:var(--text);
+  border-radius:13px;
+  padding:8px 12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  transition:transform .10s ease,border-color .12s ease,background .12s ease,filter .12s ease;
+}
+button:hover{
+  border-color:rgba(255,255,255,.15);
+  background:rgba(255,255,255,.075);
+}
+button:active{
+  transform:scale(.975);
+}
+button.primary{
+  background:linear-gradient(180deg,var(--accent),var(--accent2));
+  color:#271800;
+  border-color:rgba(255,255,255,.10);
+  font-weight:800;
+  box-shadow:
+    0 8px 22px rgba(240,166,58,.18),
+    inset 0 1px 0 rgba(255,255,255,.20);
+}
+button.danger{
+  color:#ffc2bd;
+  border-color:rgba(255,107,99,.30);
+  background:rgba(255,107,99,.07);
+}
+
+input,select{
+  background:rgba(8,10,13,.72);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:8px 10px;
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:rgba(240,166,58,.58);
+  box-shadow:0 0 0 3px rgba(240,166,58,.10);
+}
+
+.appShell{
+  max-width:1320px;
+  padding:14px;
+}
+
+.syncBadge{
+  background:rgba(17,19,24,.92);
+  border-color:var(--border);
+  box-shadow:0 12px 38px rgba(0,0,0,.34);
+  backdrop-filter:blur(18px);
+}
+
+.topbar{
+  padding:14px 16px;
+  margin-bottom:12px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:rgba(19,21,27,.70);
+  box-shadow:0 16px 42px rgba(0,0,0,.16);
+  backdrop-filter:blur(22px) saturate(125%);
+}
+.brand h1{
+  letter-spacing:-.035em;
+}
+.brand .sub{
+  color:var(--muted);
+}
+
+.card{
+  background:rgba(19,21,27,.76);
+  border:1px solid var(--border);
+  border-radius:20px;
+  box-shadow:0 16px 42px rgba(0,0,0,.14);
+  backdrop-filter:blur(22px) saturate(120%);
+}
+.cardHead{
+  border-bottom-color:rgba(255,255,255,.06);
+}
+.cardBody{
+  padding:14px;
+}
+
+/* Biblioteca mais próxima do protótipo: cartões independentes. */
+#studentLibraryView > .card,
+#adminLibraryView > .card{
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  backdrop-filter:none;
+  overflow:visible;
+}
+#studentLibraryView > .card > .cardBody,
+#adminLibraryView > .card > .cardBody{
+  padding:0;
+}
+
+.notice{
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--border);
+  border-radius:14px;
+  color:#b4ac9e;
+}
+
+.libraryGrid{
+  gap:11px;
+}
+.songCard{
+  position:relative;
+  min-height:94px;
+  overflow:hidden;
+  padding:16px 44px 16px 76px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:rgba(19,21,27,.78);
+  box-shadow:0 12px 32px rgba(0,0,0,.14);
+  backdrop-filter:blur(20px);
+  transition:transform .11s ease,border-color .12s ease,background .12s ease;
+}
+.songCard::before{
+  content:"♪";
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  width:48px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:15px;
+  color:#ffd793;
+  font-size:25px;
+  font-weight:800;
+  background:linear-gradient(145deg,rgba(240,166,58,.22),rgba(255,191,99,.07));
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 10px 22px rgba(240,166,58,.09),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.songCard::after{
+  content:"›";
+  position:absolute;
+  right:15px;
+  top:50%;
+  transform:translateY(-52%);
+  color:#8f877a;
+  font-size:28px;
+  font-weight:300;
+}
+.songCard:hover{
+  border-color:rgba(255,255,255,.14);
+  background:rgba(24,26,32,.88);
+}
+.songCard:active{
+  transform:scale(.987);
+}
+.songTitle{
+  font-size:17px;
+  letter-spacing:-.02em;
+}
+.meta{
+  color:var(--muted);
+}
+.badges{
+  gap:5px;
+}
+.badge{
+  min-height:24px;
+  align-items:center;
+  padding:3px 8px;
+  border-color:var(--border);
+  background:rgba(255,255,255,.035);
+  color:#b4ac9e;
+  font-weight:700;
+}
+
+.tabs{
+  width:max-content;
+  max-width:100%;
+  padding:3px;
+  gap:3px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:rgba(255,255,255,.04);
+}
+.tabs .tab{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  box-shadow:none;
+}
+.tabs .tab.active{
+  background:rgba(255,255,255,.095);
+  color:var(--text);
+  border:0;
+  box-shadow:0 5px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.section,
+.timelineItem{
+  background:rgba(16,18,23,.72);
+  border-color:var(--border);
+  border-radius:16px;
+}
+.sectionHead{
+  border-bottom-color:rgba(255,255,255,.055);
+}
+.patternRow{
+  border-radius:12px;
+}
+.patternRow:hover{
+  background:rgba(255,255,255,.04);
+}
+.patternIcon{
+  border-color:var(--border);
+  border-radius:11px;
+  background:rgba(255,255,255,.035);
+}
+.orderNum{
+  background:rgba(255,255,255,.055);
+}
+.empty{
+  border-color:rgba(255,255,255,.09);
+  border-radius:14px;
+}
+
+.editorHeader{
+  background:rgba(7,8,11,.84);
+  border-bottom:1px solid rgba(255,255,255,.055);
+  box-shadow:0 12px 30px rgba(0,0,0,.14);
+  backdrop-filter:blur(24px) saturate(125%);
+}
+.editorTitle{
+  letter-spacing:-.02em;
+}
+label.inline{
+  background:rgba(255,255,255,.045);
+  border-color:var(--border);
+  border-radius:12px;
+}
+
+#gridCard{
+  overflow:hidden;
+}
+#gridCard .cardHead{
+  background:rgba(255,255,255,.018);
+}
+
+/* Grade sem aparência de planilha: slots arredondados separados. */
+.editorWrap{
+  overflow:auto;
+  max-height:62vh;
+  padding:6px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.014),transparent 20%),
+    rgba(8,9,12,.42);
+  -webkit-overflow-scrolling:touch;
+}
+.grid{
+  --grid-inst-width:140px;
+  --grid-step-width:42px;
+  --grid-cell-height:42px;
+  gap:4px 3px;
+  padding:0;
+}
+.cell,.inst,.headCell{
+  height:var(--grid-cell-height);
+  border:0;
+}
+.inst{
+  width:var(--grid-inst-width);
+  gap:9px;
+  padding:0 9px;
+  border:1px solid rgba(255,255,255,.045);
+  border-radius:12px;
+  background:rgba(16,18,23,.96);
+  box-shadow:0 5px 14px rgba(0,0,0,.08);
+  backdrop-filter:blur(12px);
+}
+.instIcon{
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:10px;
+  background:rgba(var(--inst-rgb),.13);
+  border:1px solid rgba(var(--inst-rgb),.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+.instIcon svg{
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:rgb(var(--inst-rgb));
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.instLabel{
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.headCell{
+  height:32px;
+  min-height:32px;
+  border-radius:9px;
+  background:transparent;
+  color:#817b72;
+  font-size:9px;
+}
+.headCell.beatHead{
+  color:#c2b9aa;
+  background:rgba(255,255,255,.04);
+}
+.headCell.measureHead{
+  box-shadow:inset 2px 0 0 rgba(240,166,58,.20);
+}
+.headCell.instHead{
+  height:32px;
+  min-height:32px;
+  padding-left:10px;
+  border:0;
+  border-radius:9px;
+  background:rgba(16,18,23,.96);
+}
+
+.step{
+  width:var(--grid-step-width);
+  position:relative;
+  background:transparent;
+  border:0!important;
+}
+.step::before{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border-radius:10px;
+  background:rgba(255,255,255,.021);
+  border:1px solid rgba(255,255,255,.033);
+  transition:transform .08s ease,background .10s ease,border-color .10s ease,box-shadow .10s ease,opacity .10s ease;
+}
+.step.beat::before{
+  background:rgba(255,255,255,.036);
+  border-color:rgba(255,255,255,.05);
+}
+.step.measureStart{
+  border-left:0!important;
+}
+.step.measureStart::before{
+  box-shadow:inset 2px 0 0 rgba(240,166,58,.15);
+}
+.editable .step:active{
+  transform:scale(.94);
+}
+.editable .step:active::before{
+  transform:scale(.95);
+}
+.step.active{
+  background:transparent;
+}
+.step.active::before{
+  inset:7px;
+  border-radius:9px;
+  background:rgb(var(--inst-rgb));
+  border-color:rgba(255,255,255,.075);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.055) inset,
+    0 7px 16px rgba(var(--inst-rgb),.13),
+    0 0 17px rgba(var(--inst-rgb),.10);
+}
+.step.active .mark{
+  color:#071018;
+  opacity:1;
+  z-index:2;
+}
+.step[data-art=ghost].active::before{
+  opacity:.40;
+}
+.step[data-art=ghost].active .mark{
+  color:#fff;
+  opacity:.95;
+}
+.step[data-inst=snare][data-art=accent].active::before{
+  background:rgba(var(--inst-rgb),.035);
+  border:2px solid rgb(var(--inst-rgb));
+  box-shadow:0 0 13px rgba(var(--inst-rgb),.10);
+}
+.step[data-inst=snare][data-art=accent].active .mark{
+  color:rgb(var(--inst-rgb));
+}
+.step[data-art=flam].active::before{
+  box-shadow:
+    -5px -2px 0 rgba(var(--inst-rgb),.30),
+    0 0 0 1px rgba(255,255,255,.055) inset,
+    0 7px 16px rgba(var(--inst-rgb),.11);
+}
+.step[data-inst=crash][data-art=accent].active::before{
+  border-radius:50%;
+}
+.step[data-inst=crash][data-art=swell].active::before{
+  background:linear-gradient(90deg,rgba(var(--inst-rgb),.14),rgb(var(--inst-rgb)));
+}
+.step.playing::after{
+  inset:4px;
+  border:2px solid #ffd36e;
+  border-radius:11px;
+  box-shadow:0 0 15px rgba(255,211,110,.22);
+}
+
+.legend{
+  gap:6px;
+  padding:9px 11px;
+  border-top-color:rgba(255,255,255,.055);
+}
+.legend span{
+  display:inline-flex;
+  align-items:center;
+  min-height:25px;
+  padding:3px 8px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:rgba(255,255,255,.025);
+  color:#999184;
+  font-size:10px;
+}
+.legend b{
+  color:#d9d2c8;
+}
+.status{
+  border-top-color:rgba(255,255,255,.055);
+}
+.sourceNote{
+  color:#8f877a;
+}
+
+.modal{
+  background:rgba(0,0,0,.76);
+  backdrop-filter:blur(8px);
+}
+.modalBox{
+  background:rgba(20,22,28,.96);
+  border-color:var(--border);
+  border-radius:20px;
+  box-shadow:0 28px 80px rgba(0,0,0,.45);
+}
+.modalHead{
+  background:rgba(20,22,28,.96);
+  border-bottom-color:rgba(255,255,255,.06);
+}
+.pieceItem{
+  border-color:var(--border);
+  border-radius:13px;
+  background:rgba(255,255,255,.03);
+}
+.pieceItem:hover{
+  background:rgba(255,255,255,.045);
+}
+.pieceIcon{
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:9px;
+  background:rgba(var(--inst-rgb),.12);
+  border:1px solid rgba(var(--inst-rgb),.20);
+}
+.pieceIcon svg{
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:rgb(var(--inst-rgb));
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.counterBadge{
+  border-color:var(--border);
+  background:rgba(0,0,0,.20);
+}
+.songKitInline{
+  color:var(--muted);
+}
+.songKitInline select{
+  background:rgba(8,10,13,.66);
+}
+
+/* Retrato: mesmos elementos visuais, dimensionados para toque. */
+@media (max-width:720px) and (orientation:portrait){
+  .appShell{padding:8px}
+  .topbar{
+    padding:12px;
+    border-radius:19px;
+    margin-bottom:9px;
+  }
+  .topbar .actions{
+    gap:5px;
+  }
+  button{
+    min-height:40px;
+    border-radius:12px;
+  }
+  .notice{
+    border-radius:13px;
+    margin-bottom:9px;
+  }
+  .card{
+    border-radius:18px;
+    margin-bottom:9px;
+  }
+  .libraryGrid{
+    grid-template-columns:1fr;
+    gap:9px;
+  }
+  .songCard{
+    min-height:88px;
+    padding:13px 40px 13px 68px;
+    border-radius:18px;
+  }
+  .songCard::before{
+    left:12px;
+    width:44px;
+    height:44px;
+    border-radius:14px;
+  }
+  .songCard::after{
+    right:13px;
+  }
+  .editorHeader{
+    padding:8px 9px;
+    margin:-8px -8px 8px;
+  }
+  .toolbar{
+    gap:5px;
+  }
+  .editorWrap{
+    max-height:calc(100vh - 188px);
+    padding:5px;
+  }
+  .grid{
+    --grid-inst-width:112px;
+    --grid-step-width:40px;
+    --grid-cell-height:40px;
+    gap:4px 3px;
+  }
+  .inst{
+    gap:7px;
+    padding:0 7px;
+    font-size:10.5px;
+  }
+  .instIcon{
+    width:27px;
+    height:27px;
+    flex-basis:27px;
+    border-radius:9px;
+  }
+  .instIcon svg{
+    width:17px;
+    height:17px;
+  }
+  .headCell,.headCell.instHead{
+    height:31px;
+    min-height:31px;
+  }
+  .step::before{
+    inset:3px;
+    border-radius:9px;
+  }
+  .step.active::before{
+    inset:6px;
+    border-radius:8px;
+  }
+  .legend{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .legend span{
+    flex:0 0 auto;
+  }
+}
+
+/* Paisagem: preserva a compactação aprovada, com a nova identidade. */
+@media (orientation:landscape) and (max-height:650px){
+  .appShell{padding:5px 7px}
+  .topbar{
+    padding:6px 8px;
+    border-radius:12px;
+    margin-bottom:5px;
+  }
+  button{
+    border-radius:9px;
+  }
+  .card{
+    border-radius:12px;
+  }
+  .songCard{
+    min-height:66px;
+    padding:7px 30px 7px 48px;
+    border-radius:11px;
+  }
+  .songCard::before{
+    left:7px;
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    font-size:18px;
+  }
+  .songCard::after{
+    right:8px;
+    font-size:22px;
+  }
+  .editorHeader{
+    padding:4px 6px;
+    margin:-5px -7px 4px;
+  }
+  .editorWrap{
+    max-height:calc(100vh - 75px);
+    padding:3px;
+  }
+  .grid{
+    --grid-inst-width:88px;
+    --grid-step-width:29px;
+    --grid-cell-height:23px;
+    gap:2px;
+  }
+  .inst{
+    gap:4px;
+    padding:0 4px;
+    border-radius:7px;
+    font-size:8.3px;
+  }
+  .instIcon{
+    width:19px;
+    height:19px;
+    flex-basis:19px;
+    border-radius:6px;
+  }
+  .instIcon svg{
+    width:13px;
+    height:13px;
+  }
+  .headCell,.headCell.instHead{
+    height:21px;
+    min-height:21px;
+    border-radius:5px;
+  }
+  .headCell.instHead{
+    padding-left:5px;
+  }
+  .step::before{
+    inset:2px;
+    border-radius:6px;
+  }
+  .step.active::before{
+    inset:3px;
+    border-radius:5px;
+  }
+  .step[data-art=flam].active::before{
+    box-shadow:
+      -3px -1px 0 rgba(var(--inst-rgb),.28),
+      0 0 0 1px rgba(255,255,255,.045) inset;
+  }
+  .step.playing::after{
+    inset:1px;
+    border-radius:6px;
+  }
+  .legend{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    gap:4px;
+  }
+  .legend span{
+    min-height:19px;
+    padding:2px 6px;
+    flex:0 0 auto;
+    font-size:7.5px;
+  }
+  .pieceIcon{
+    width:24px;
+    height:24px;
+    flex-basis:24px;
+  }
+  .pieceIcon svg{
+    width:14px;
+    height:14px;
+  }
+}
+
+@media (orientation:landscape) and (max-height:380px){
+  .grid{
+    --grid-inst-width:86px;
+    --grid-step-width:28px;
+    --grid-cell-height:21px;
+  }
+  .inst{
+    font-size:8px;
+  }
+  .instIcon{
+    width:17px;
+    height:17px;
+    flex-basis:17px;
+  }
+  .instIcon svg{
+    width:12px;
+    height:12px;
+  }
+  .headCell,.headCell.instHead{
+    height:19px;
+    min-height:19px;
+  }
+}
+
+
+/* =========================================================
+   V14.1 — GRADE OTIMIZADA
+   Ícones apenas, maior área útil e medidas discretas nos tons/surdos.
+   ========================================================= */
+
+.status:empty{
+  display:none;
+}
+
+/* A coluna lateral agora é um identificador visual compacto. */
+.grid{
+  --grid-inst-width:60px;
+  --grid-step-width:48px;
+  --grid-cell-height:48px;
+  gap:5px 4px;
+}
+.editorWrap{
+  padding:7px;
+}
+.inst{
+  width:var(--grid-inst-width);
+  justify-content:center;
+  padding:0;
+  gap:0;
+  border-radius:13px;
+}
+.instLabel{
+  display:none!important;
+}
+.instIcon{
+  position:relative;
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  border-radius:12px;
+}
+.instIcon svg{
+  width:22px;
+  height:22px;
+}
+.instSize{
+  position:absolute;
+  right:2px;
+  top:2px;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:rgba(245,244,241,.82);
+  font-size:7px;
+  line-height:1;
+  font-weight:850;
+  letter-spacing:-.25px;
+  text-shadow:0 1px 3px rgba(0,0,0,.85);
+  pointer-events:none;
+}
+.instSize .inch{
+  margin-left:1px;
+  font-size:5px;
+  opacity:.72;
+  transform:translateY(-1px);
+}
+.headCell.instHead{
+  padding-left:0;
+}
+.step::before{
+  inset:3px;
+  border-radius:12px;
+}
+.step.active::before{
+  inset:6px;
+  border-radius:10px;
+}
+
+/* Aluno: mantém a única orientação útil. Admin: vazio não ocupa espaço. */
+.status{
+  padding:8px 11px;
+}
+
+/* Retrato: usa a região vertical antes vazia para deixar a grade maior. */
+@media (max-width:720px) and (orientation:portrait){
+  .editorWrap{
+    min-height:58vh;
+    max-height:66vh;
+    padding:8px 7px 10px;
+  }
+  .grid{
+    --grid-inst-width:58px;
+    --grid-step-width:54px;
+    --grid-cell-height:61px;
+    gap:7px 5px;
+  }
+  .headCell,
+  .headCell.instHead{
+    height:40px;
+    min-height:40px;
+    font-size:11px;
+  }
+  .inst{
+    padding:0;
+    gap:0;
+    border-radius:15px;
+    font-size:0;
+  }
+  .instIcon{
+    width:42px;
+    height:42px;
+    flex-basis:42px;
+    border-radius:13px;
+  }
+  .instIcon svg{
+    width:24px;
+    height:24px;
+  }
+  .instSize{
+    right:2px;
+    top:2px;
+    font-size:7.5px;
+  }
+  .instSize .inch{
+    font-size:5.5px;
+  }
+  .step::before{
+    inset:4px;
+    border-radius:14px;
+  }
+  .step.active::before{
+    inset:7px;
+    border-radius:12px;
+  }
+  .step .mark{
+    font-size:17px;
+  }
+  .step[data-art=ghost] .mark{
+    font-size:15px;
+  }
+}
+
+/* Paisagem: coluna mínima e grade compacta, mantendo o desenho aprovado. */
+@media (orientation:landscape) and (max-height:650px){
+  .editorWrap{
+    max-height:calc(100vh - 122px);
+    padding:4px;
+  }
+  .grid{
+    --grid-inst-width:45px;
+    --grid-step-width:34px;
+    --grid-cell-height:32px;
+    gap:3px 2px;
+  }
+  .headCell,
+  .headCell.instHead{
+    height:24px;
+    min-height:24px;
+    font-size:8px;
+  }
+  .inst{
+    padding:0;
+    gap:0;
+    border-radius:8px;
+    font-size:0;
+  }
+  .instIcon{
+    width:27px;
+    height:27px;
+    flex-basis:27px;
+    border-radius:8px;
+  }
+  .instIcon svg{
+    width:16px;
+    height:16px;
+  }
+  .instSize{
+    right:2px;
+    top:2px;
+    font-size:5.5px;
+  }
+  .instSize .inch{
+    font-size:4px;
+  }
+  .step::before{
+    inset:2px;
+    border-radius:7px;
+  }
+  .step.active::before{
+    inset:4px;
+    border-radius:6px;
+  }
+}
+
+@media (orientation:landscape) and (max-height:390px){
+  .editorWrap{
+    max-height:calc(100vh - 105px);
+  }
+  .grid{
+    --grid-inst-width:42px;
+    --grid-step-width:31px;
+    --grid-cell-height:28px;
+    gap:2px;
+  }
+  .headCell,
+  .headCell.instHead{
+    height:21px;
+    min-height:21px;
+  }
+  .instIcon{
+    width:23px;
+    height:23px;
+    flex-basis:23px;
+  }
+  .instIcon svg{
+    width:14px;
+    height:14px;
+  }
+  .instSize{
+    font-size:5px;
+  }
+  .instSize .inch{
+    font-size:3.8px;
+  }
+}
+
+
+/* =========================================================
+   V14.2 — SUBDIVISÕES
+   Admin escolhe a divisão da grade; aluno apenas visualiza.
+   ========================================================= */
+.editorHeader{
+  overflow:visible;
+}
+
+.editorStructureBar{
+  position:relative;
+  z-index:80;
+  overflow:visible;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:7px;
+  padding:6px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:rgba(255,255,255,.025);
+}
+.structureLabel{
+  color:#cfc7ba;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  margin:0 2px 0 1px;
+}
+.subdivisionWrap{
+  position:relative;
+  z-index:90;
+}
+.subdivisionBtn{
+  min-height:38px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid rgba(240,166,58,.24);
+  border-radius:11px;
+  background:rgba(240,166,58,.075);
+  padding:0 10px;
+  color:#f2d6a8;
+  font-weight:800;
+}
+.subdivisionChev{
+  color:#c89b55;
+  font-size:9px;
+}
+.subdivisionMenu{
+  display:none;
+  position:absolute;
+  left:0;
+  top:calc(100% + 7px);
+  z-index:9999;
+  width:280px;
+  max-height:70vh;
+  overflow:auto;
+  padding:6px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:15px;
+  background:rgba(17,19,24,.985);
+  box-shadow:0 24px 64px rgba(0,0,0,.48);
+  backdrop-filter:blur(20px);
+}
+.subdivisionMenu.show{
+  display:block;
+}
+.subdivisionOption{
+  width:100%;
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border:0;
+  border-radius:11px;
+  background:transparent;
+  box-shadow:none;
+  padding:0 11px;
+  text-align:left;
+}
+.subdivisionOption:hover{
+  background:rgba(255,255,255,.055);
+}
+.subdivisionOption.active{
+  background:linear-gradient(180deg,var(--accent),var(--accent2));
+  color:#281800;
+}
+.subdivisionOptionText strong{
+  display:block;
+  font-size:12px;
+}
+.subdivisionOptionText span{
+  display:block;
+  margin-top:2px;
+  color:var(--muted);
+  font-size:9px;
+}
+.subdivisionOption.active .subdivisionOptionText span{
+  color:rgba(40,24,0,.68);
+}
+.subdivisionCount{
+  min-width:34px;
+  height:25px;
+  display:grid;
+  place-items:center;
+  border-radius:999px;
+  background:rgba(255,255,255,.06);
+  font-size:10px;
+  font-weight:900;
+}
+.subdivisionOption.active .subdivisionCount{
+  background:rgba(40,24,0,.10);
+}
+
+.measureCapsule{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  min-height:38px;
+  padding:3px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:rgba(255,255,255,.035);
+}
+.measureBtn{
+  width:32px;
+  height:32px;
+  min-height:32px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:9px;
+  background:rgba(255,255,255,.055);
+  box-shadow:none;
+  padding:0;
+  font-size:18px;
+  font-weight:800;
+}
+.measureBtn.plus{
+  background:linear-gradient(180deg,rgba(240,166,58,.20),rgba(240,166,58,.12));
+  color:#ffd08a;
+  border:1px solid rgba(240,166,58,.22);
+}
+.measureLabel{
+  min-width:92px;
+  padding:0 8px;
+  text-align:center;
+  color:#d8d0c4;
+  font-size:11px;
+  font-weight:850;
+}
+.measureValue{
+  margin-left:4px;
+  color:#fff;
+  font-size:13px;
+  font-weight:900;
+}
+
+.studentSubdivision{
+  width:max-content;
+  max-width:100%;
+  min-height:32px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:7px;
+  padding:0 9px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:rgba(255,255,255,.035);
+  color:#aca396;
+  font-size:9px;
+  font-weight:800;
+}
+.studentSubdivision b{
+  color:#efc77e;
+}
+#gridCard{
+  position:relative;
+  z-index:1;
+}
+
+@media (max-width:720px) and (orientation:portrait){
+  .editorStructureBar{
+    gap:6px;
+    padding:6px;
+    border-radius:13px;
+  }
+  .structureLabel{
+    display:none;
+  }
+  .subdivisionBtn{
+    min-height:40px;
+    border-radius:12px;
+    font-size:11px;
+  }
+  .subdivisionMenu{
+    width:min(310px,calc(100vw - 24px));
+  }
+  .measureCapsule{
+    min-height:40px;
+    border-radius:12px;
+  }
+  .measureBtn{
+    width:34px;
+    height:34px;
+  }
+  .studentSubdivision{
+    min-height:34px;
+    font-size:9px;
+  }
+}
+
+@media (orientation:landscape) and (max-height:650px){
+  .editorStructureBar{
+    gap:5px;
+    margin-top:4px;
+    padding:3px 4px;
+    border-radius:9px;
+  }
+  .structureLabel{
+    display:none;
+  }
+  .subdivisionBtn{
+    min-height:29px;
+    border-radius:8px;
+    padding:0 8px;
+    font-size:8.5px;
+  }
+  .subdivisionMenu{
+    width:245px;
+  }
+  .subdivisionOption{
+    min-height:40px;
+  }
+  .measureCapsule{
+    min-height:29px;
+    padding:2px;
+    border-radius:8px;
+  }
+  .measureBtn{
+    width:27px;
+    height:27px;
+    min-height:27px;
+    border-radius:7px;
+    font-size:15px;
+  }
+  .measureLabel{
+    min-width:76px;
+    padding:0 4px;
+    font-size:8px;
+  }
+  .measureValue{
+    font-size:10px;
+  }
+  .studentSubdivision{
+    min-height:27px;
+    margin-top:4px;
+    padding:0 7px;
+    font-size:7.5px;
+  }
+}
+
+
+/* =========================================================
+   DRUMSUITE THEME — TUNINGNOW MONOCHROME + COLORED GRID
+   Interface neutra (#09090b / zinc) inspirada no TuningNow.
+   Peças e células ativas mantêm cores calibradas (quentes/frias).
+   ========================================================= */
+:root{
+  --bg:#09090b;
+  --panel:#111114;
+  --panel2:#18181c;
+  --text:#fafafa;
+  --muted:#a1a1aa;
+  --accent:#fafafa;
+  --border:#27272a;
+  --active:#27272a;
+  --danger:#f87171;
+  --ok:#4ade80;
+}
+body{background:#09090b;color:#fafafa;}
+button{background:#18181c;border-color:#27272a;color:#fafafa;}
+button:hover{background:#222228;border-color:#3f3f46;}
+button.primary,.tab.active{background:#fafafa;color:#09090b;border-color:#fafafa;font-weight:750;}
+button.danger{border-color:rgba(248,113,113,.38);color:#fca5a5;}
+input,select{background:#09090b;color:#fafafa;border-color:#27272a;}
+input:focus,select:focus{border-color:#52525b;outline:none;}
+
+.card,.modalBox{background:#111114;border-color:#27272a;}
+.cardHead,.modalHead{background:#111114;border-bottom-color:#27272a;}
+.modeCard,.songCard,.section,.timelineItem,.notice,.pieceItem{background:#111114;border-color:#27272a;}
+.songCard:hover,.studentPattern:hover{border-color:#3f3f46;background:#141418;}
+.patternRow:hover{background:#18181c;}
+.patternIcon,.orderNum,.counterBadge,.badge{background:#18181c;border-color:#27272a;color:#a1a1aa;}
+.syncBadge{background:#111114;border-color:#27272a;color:#a1a1aa;}
+.editorHeader{background:rgba(9,9,11,.96);border-bottom-color:#27272a;}
+label.inline{background:#111114;border-color:#27272a;}
+
+/* Grade neutra com máximo contraste para as células coloridas */
+.inst,.headCell,.headCell.instHead{background:#111114;}
+.headCell{color:#a1a1aa;}
+.step::before{
+  background:#0d0d10;
+  border-color:#1f1f23;
+}
+.step.beat::before{
+  background:#131317;
+  border-color:#27272a;
+}
+.step.measureStart::before{
+  box-shadow:inset 2px 0 0 rgba(250,250,250,.22);
+}
+.step.active::before{
+  border-color:rgba(255,255,255,.14);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.08) inset,
+    0 6px 14px rgba(var(--inst-rgb),.18),
+    0 0 16px rgba(var(--inst-rgb),.16);
+}
+.step.active .mark{
+  color:#09090b;
+}
+.step[data-art=ghost].active::before{
+  opacity:.45;
+}
+.step[data-art=ghost].active .mark{
+  color:#fafafa;
+}
+.step.playing::after{
+  border:2px solid #fafafa;
+  box-shadow:0 0 14px rgba(250,250,250,.28);
+}
+.legend{border-top-color:#27272a;}
+.legend span{background:#111114;border-color:#27272a;color:#a1a1aa;}
+.status{border-top-color:#27272a;color:#a1a1aa;}
+.modal{background:rgba(0,0,0,.78);}
+</style>
+</head>
+<body>
+<div class="appShell">
+<section id="adminLibraryView" class="hidden">
+    <div class="topbar">
+      <div class="brand"><h1>Administrador</h1><div class="sub">Minhas músicas</div></div>
+      <div class="actions"><button class="exitAdminBtn">Sair do administrador</button><button id="newSongBtn" class="primary">+ Nova música</button></div>
+    </div>
+    <div class="card"><div class="cardBody"><div id="adminSongs" class="libraryGrid"></div></div></div>
+  </section>
+
+  <section id="adminSongView" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <button id="adminBackLibrary">← Músicas</button>
+        <div class="songHeadingRow">
+          <h1 id="adminSongTitle"></h1>
+          <div id="adminSongMeta" class="sub"></div>
+          <label class="songKitInline">Kit
+            <select id="adminSongKitPreset" aria-label="Preset do kit desta música">
+              <option value="rock">Rock</option>
+              <option value="worship">Worship</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="actions"><button id="editSongBtn">Editar música</button><button id="deleteSongBtn" class="danger">Excluir música</button><button class="exitAdminBtn">Sair do administrador</button></div>
+    </div>
+    <div class="tabs"><button class="tab active" data-admin-tab="parts">Partes e padrões</button><button class="tab" data-admin-tab="structure">Estrutura da música</button></div>
+    <div id="adminPartsTab">
+      <div class="card"><div class="cardHead"><strong>Partes da música</strong><button id="newSectionBtn" class="primary">+ Nova parte</button></div><div class="cardBody"><div id="adminSections"></div></div></div>
+    </div>
+    <div id="adminStructureTab" class="hidden">
+      <div class="card"><div class="cardHead"><div><strong>Estrutura da música</strong><div class="meta">Monte a ordem real usando os padrões já criados.</div></div><button id="addStageBtn" class="primary">+ Adicionar etapa</button></div><div class="cardBody"><div id="adminTimeline" class="timeline"></div></div></div>
+    </div>
+  </section>
+
+  <section id="studentLibraryView" class="hidden">
+    <div class="topbar">
+      <div class="brand"><h1>DrumScore</h1><div class="sub">Repertório disponível</div></div>
+      <button class="adminAccessBtn">Administrador</button>
+    </div>
+    <div class="notice">O conteúdo abaixo foi preparado pelo professor. Você pode ouvir e alterar o BPM de estudo, mas não editar as notas.</div>
+    <div class="card"><div class="cardBody"><div id="studentSongs" class="libraryGrid"></div></div></div>
+  </section>
+
+  <section id="studentSongView" class="hidden">
+    <div class="topbar">
+      <div class="brand"><button id="studentBackLibrary">← Repertório</button><h1 id="studentSongTitle" style="margin-top:8px"></h1><div id="studentSongMeta" class="sub"></div></div>
+      <button class="adminAccessBtn">Administrador</button>
+    </div>
+    <div id="studentStructureCard" class="card">
+      <div class="cardHead"><strong>Estrutura da música</strong></div>
+      <div class="cardBody"><div id="studentTimeline" class="timeline"></div></div>
+    </div>
+    <div class="card">
+      <div class="cardHead"><strong>Partes para estudo</strong></div>
+      <div class="cardBody"><div id="studentSections"></div></div>
+    </div>
+  </section>
+
+  <section id="editorView" class="hidden">
+    <div class="editorHeader">
+      <div id="editorTitle" class="editorTitle"></div>
+      <div class="toolbar">
+        <button id="editorBack">← Voltar</button>
+        <button id="play" class="primary">▶ Play</button>
+        <button id="stop">■ Stop</button>
+        <label class="inline" id="bpmControl">BPM <input id="bpm" type="number" min="40" max="260" value="100"></label>
+        <button id="piecesBtn">🥁 Peças <span id="pieceCount" class="counterBadge">10</span></button>
+        <button id="clear" class="danger">Limpar</button>
+        <button id="savePattern" class="primary">Salvar padrão</button>
+      </div>
+
+      <div id="editorStructureBar" class="editorStructureBar">
+        <span class="structureLabel">Estrutura</span>
+
+        <div id="subdivisionWrap" class="subdivisionWrap">
+          <button id="subdivisionBtn" class="subdivisionBtn" type="button">
+            <strong id="subdivisionBtnText">Semicolcheias (16)</strong>
+            <span class="subdivisionChev">▼</span>
+          </button>
+
+          <div id="subdivisionMenu" class="subdivisionMenu">
+            <button class="subdivisionOption" type="button" data-subdivision="eighth">
+              <span class="subdivisionOptionText"><strong>Colcheias</strong><span>2 posições por tempo</span></span>
+              <span class="subdivisionCount">8</span>
+            </button>
+            <button class="subdivisionOption" type="button" data-subdivision="sixteenth">
+              <span class="subdivisionOptionText"><strong>Semicolcheias</strong><span>4 posições por tempo</span></span>
+              <span class="subdivisionCount">16</span>
+            </button>
+            <button class="subdivisionOption" type="button" data-subdivision="triplet">
+              <span class="subdivisionOptionText"><strong>Tercinas</strong><span>3 posições por tempo</span></span>
+              <span class="subdivisionCount">12</span>
+            </button>
+            <button class="subdivisionOption" type="button" data-subdivision="sextuplet">
+              <span class="subdivisionOptionText"><strong>Sextinas</strong><span>6 posições por tempo</span></span>
+              <span class="subdivisionCount">24</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="measureCapsule">
+          <button id="removeMeasure" class="measureBtn" type="button" aria-label="Diminuir compasso">−</button>
+          <div id="measureLabel" class="measureLabel">Compasso <span id="measureValue" class="measureValue">1</span></div>
+          <button id="addMeasure" class="measureBtn plus" type="button" aria-label="Adicionar compasso">+</button>
+        </div>
+      </div>
+
+      <div id="studentSubdivision" class="studentSubdivision hidden">
+        <span>Subdivisão da grade:</span>
+        <b id="studentSubdivisionText">Semicolcheias · 16 posições/compasso</b>
+      </div>
+    </div>
+
+
+    <section class="card" id="gridCard">
+      <div class="cardHead"><strong id="gridTitle">Grade — 4/4 · Semicolcheias</strong><span id="readOnlyBadge" class="badge hidden">Somente leitura</span></div>
+      <div class="editorWrap"><div id="grid" class="grid"></div></div>
+      <div class="status" id="status"></div>
+    </section>
+    <div class="sourceNote" id="kitSourceNote">Preset de som: carregando...</div>
+  </section>
+</div>
+<div id="syncStatus" class="syncBadge">Iniciando DrumScore...</div>
+
+<!-- MODAIS -->
+<div class="modal" id="songModal"><div class="modalBox">
+  <div class="modalHead"><strong id="songModalTitle">Nova música</strong><button data-close="songModal">Fechar</button></div>
+  <form id="songForm" class="modalBody">
+    <label class="field"><span>Nome da música</span><input id="songNameInput" required></label>
+    <label class="field"><span>Artista</span><input id="songArtistInput"></label>
+    <label class="field"><span>BPM padrão</span><input id="songBpmInput" type="number" min="30" max="300" value="100"></label>
+    <button class="primary" type="submit">Salvar</button>
+  </form>
+</div></div>
+
+<div class="modal" id="sectionModal"><div class="modalBox">
+  <div class="modalHead"><strong>Nova parte</strong><button data-close="sectionModal">Fechar</button></div>
+  <form id="sectionForm" class="modalBody">
+    <label class="field"><span>Nome da parte</span><input id="sectionNameInput" placeholder="Ex.: Intro, Verso 1, Refrão..." required></label>
+    <label class="field"><span>Tipo</span><select id="sectionTypeInput"><option>Intro</option><option>Verso</option><option>Pré-Refrão</option><option>Refrão</option><option>Ponte</option><option>Solo</option><option>Final</option><option>Outro</option></select></label>
+    <button class="primary" type="submit">Adicionar</button>
+  </form>
+</div></div>
+
+<div class="modal" id="patternModal"><div class="modalBox">
+  <div class="modalHead"><strong>Novo padrão</strong><button data-close="patternModal">Fechar</button></div>
+  <form id="patternForm" class="modalBody">
+    <label class="field"><span>Nome</span><input id="patternNameInput" placeholder="Ex.: Groove principal" required></label>
+    <label class="field"><span>Tipo</span><select id="patternTypeInput"><option>Groove</option><option>Virada</option><option>Variação</option><option>Entrada</option><option>Transição</option><option>Final</option></select></label>
+    <label class="field"><span>Compassos</span><input id="patternMeasuresInput" type="number" min="1" max="16" value="2"></label>
+    <button class="primary" type="submit">Criar e abrir editor</button>
+  </form>
+</div></div>
+
+<div class="modal" id="stageModal"><div class="modalBox">
+  <div class="modalHead"><strong>Adicionar à estrutura</strong><button data-close="stageModal">Fechar</button></div>
+  <form id="stageForm" class="modalBody">
+    <label class="field"><span>Parte</span><select id="stageSectionInput"></select></label>
+    <label class="field"><span>Padrão usado</span><select id="stagePatternInput"></select></label>
+    <label class="field"><span>Nome desta ocorrência</span><input id="stageLabelInput" placeholder="Ex.: Refrão 2"></label>
+    <button class="primary" type="submit">Adicionar</button>
+  </form>
+</div></div>
+
+
+<div class="modal" id="loginModal"><div class="modalBox">
+  <div class="modalHead"><strong>Administrador</strong><button data-close="loginModal">Fechar</button></div>
+  <form id="loginForm" class="modalBody">
+    <label class="field"><span>Senha</span><input id="adminPasswordInput" type="password" autocomplete="current-password" required></label>
+    <div id="loginError" class="meta" style="color:#ff9d9d;margin-bottom:10px"></div>
+    <button id="loginSubmitBtn" class="primary" type="submit">Entrar</button>
+  </form>
+</div></div>
+
+<div class="modal" id="piecesModal"><div class="modalBox">
+  <div class="modalHead"><strong>Peças visíveis na grade</strong><button data-close="piecesModal">Fechar</button></div>
+  <div class="modalBody">
+    <div class="pieceActions"><button id="presetEssential">Essencial</button><button id="presetComplete">Completa</button></div>
+    <div id="pieceList" class="pieceList"></div>
+    <div class="meta" style="margin-top:10px">Ocultar uma peça preserva as notas dela. Ao reativá-la, elas voltam.</div>
+  </div>
+</div></div>
+
+<script>
+window.addEventListener('error', function(e){
+  var el=document.getElementById('syncStatus');
+  if(el){
+    var pos='';
+    if(e.lineno) pos+=' L'+e.lineno;
+    if(e.colno) pos+=' C'+e.colno;
+    el.textContent='Erro JS'+pos+': '+(e.message||'falha no carregamento');
+    el.classList.add('err');
+  }
+});
+window.addEventListener('unhandledrejection', function(e){
+  var el=document.getElementById('syncStatus');
+  if(el){
+    var msg=e && e.reason && e.reason.message ? e.reason.message : 'falha assíncrona';
+    el.textContent='Erro: '+msg;
+    el.classList.add('err');
+  }
+});
+</script>
+<script>
+
+(function () {
+'use strict';
+
+var ROCK_BASE = 'https://raw.githubusercontent.com/freepats/muldjordkit/main/samples/';
+var WORSHIP_BASE = 'https://raw.githubusercontent.com/sfzinstruments/WilkinsonAudio.NakedDrums/master/Wilkinson%20Audio/Naked%20Drums/Samples/';
+var VIRT_BASE = 'https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/master/Samples/snaremic/snare/';
+var VIRT_HH_BASE = 'https://raw.githubusercontent.com/sfzinstruments/virtuosity_drums/master/Samples/';
+
+var KIT_PRESETS = {
+  rock: {
+    label: 'Rock',
+    source: 'MuldjordKit / DrumGizmo — CC BY 4.0 + Virtuosity Drums (Cross-stick + Hi-Hat pedal) — CC0 1.0',
+    master: 0.82,
+    room: 0.008,
+    lowShelf: 1.6,
+    highShelf: 1.0,
+    compressor: {
+      threshold: -15,
+      knee: 10,
+      ratio: 2.4,
+      attack: 0.008,
+      release: 0.10
+    },
+    pieceGain: {
+      kick:0.94,snare:0.90,tom1:0.88,tom2:0.88,
+      floor1:0.92,floor2:0.92,hihat:0.62,hhpedal:0.54,
+      ride:0.66,crash:0.68
+    },
+    rate: {
+      kick:1,snare:1,tom1:1,tom2:1,
+      floor1:1,floor2:1,hihat:1,hhpedal:1,ride:1,crash:1
+    },
+    samples: {
+      kick: [
+        ROCK_BASE+'KdrumL/20-KdrumL.flac',
+        ROCK_BASE+'KdrumL/21-KdrumL.flac'
+      ],
+      snare: [
+        ROCK_BASE+'Snare1/48-Snare.flac',
+        ROCK_BASE+'Snare1/49-Snare.flac'
+      ],
+      snareGhost: [
+        ROCK_BASE+'Snare1/5-Snare.flac',
+        ROCK_BASE+'Snare1/6-Snare.flac'
+      ],
+      snareRim: [
+        VIRT_BASE+'snaremic_snare_crossstick_vl10.flac',
+        VIRT_BASE+'snaremic_snare_crossstick_vl11.flac'
+      ],
+      snareFlam: [
+        ROCK_BASE+'Snare1/48-Snare.flac',
+        ROCK_BASE+'Snare1/49-Snare.flac'
+      ],
+      tom1: [
+        ROCK_BASE+'Tom1/10-Tom1.flac',
+        ROCK_BASE+'Tom1/11-Tom1.flac'
+      ],
+      tom2: [
+        ROCK_BASE+'Tom2/10-Tom2.flac',
+        ROCK_BASE+'Tom2/11-Tom2.flac'
+      ],
+      floor1: [
+        ROCK_BASE+'Tom3/13-Tom3.flac',
+        ROCK_BASE+'Tom3/14-Tom3.flac'
+      ],
+      floor2: [
+        ROCK_BASE+'Tom4/18-Tom4.flac',
+        ROCK_BASE+'Tom4/19-Tom4.flac'
+      ],
+      hihat: [
+        ROCK_BASE+'HihatClosed/20-HihatClosed.flac',
+        ROCK_BASE+'HihatClosed/21-HihatClosed.flac'
+      ],
+      hhpedal: [
+        ROCK_BASE+'HihatOpen/20-HihatOpen.flac',
+        ROCK_BASE+'HihatOpen/21-HihatOpen.flac'
+      ],
+      hhpedalChickMid: [
+        VIRT_HH_BASE+'mid/hh/mid_hh_pedal_vl2_rr1.flac',
+        VIRT_HH_BASE+'mid/hh/mid_hh_pedal_vl2_rr2.flac',
+        VIRT_HH_BASE+'mid/hh/mid_hh_pedal_vl2_rr3.flac',
+        VIRT_HH_BASE+'mid/hh/mid_hh_pedal_vl2_rr4.flac'
+      ],
+      hhpedalChickOH: [
+        VIRT_HH_BASE+'oh/hh/oh_hh_pedal_vl2_rr1.flac',
+        VIRT_HH_BASE+'oh/hh/oh_hh_pedal_vl2_rr2.flac',
+        VIRT_HH_BASE+'oh/hh/oh_hh_pedal_vl2_rr3.flac',
+        VIRT_HH_BASE+'oh/hh/oh_hh_pedal_vl2_rr4.flac'
+      ],
+      hhpedalChickRoom: [
+        VIRT_HH_BASE+'room/hh/room_hh_pedal_vl2_rr1.flac',
+        VIRT_HH_BASE+'room/hh/room_hh_pedal_vl2_rr2.flac',
+        VIRT_HH_BASE+'room/hh/room_hh_pedal_vl2_rr3.flac',
+        VIRT_HH_BASE+'room/hh/room_hh_pedal_vl2_rr4.flac'
+      ],
+      ride: [
+        ROCK_BASE+'RideL/8-RideL.flac',
+        ROCK_BASE+'RideL/9-RideL.flac'
+      ],
+      rideBell: [
+        ROCK_BASE+'RideLBell/2-RideLBell.flac',
+        ROCK_BASE+'RideLBell/3-RideLBell.flac'
+      ],
+      crash: [
+        ROCK_BASE+'CrashL/8-CrashL.flac',
+        ROCK_BASE+'CrashL/9-CrashL.flac'
+      ]
+    }
+  },
+
+  worship: {
+    label: 'Worship',
+    source: 'Wilkinson Audio Naked Drums — CC BY 4.0 + Virtuosity Drums (Hi-Hat pedal) — CC0 1.0',
+    master: 0.82,
+    room: 0.27,
+    lowShelf: 1.2,
+    highShelf: -1.3,
+    compressor: {
+      threshold: -19,
+      knee: 12,
+      ratio: 3.6,
+      attack: 0.006,
+      release: 0.12
+    },
+    pieceGain: {
+      kick:0.96,snare:0.92,tom1:0.90,tom2:0.90,
+      floor1:0.94,floor2:0.94,hihat:0.58,hhpedal:0.50,
+      ride:0.66,crash:0.68
+    },
+    rate: {
+      kick:1,snare:1,tom1:1.00,tom2:0.92,
+      floor1:0.82,floor2:0.74,hihat:1,hhpedal:1,ride:1,crash:1
+    },
+    samples: {
+      kick: [
+        WORSHIP_BASE+'-Bottom_Black_D2_50_one-V4WI.flac',
+        WORSHIP_BASE+'-Bottom_Black_D2_50_two-LN2C.flac'
+      ],
+      snare: [
+        WORSHIP_BASE+'-TopOne_Black_D2_50_one-TPAQ.flac',
+        WORSHIP_BASE+'-TopOne_Black_D2_50_two-JA3U.flac'
+      ],
+      snareBottom: [
+        WORSHIP_BASE+'-Bottom_Black_D2_50_one-S0K8.flac',
+        WORSHIP_BASE+'-Bottom_Black_D2_50_two-KPMM.flac'
+      ],
+      snareOH: [
+        WORSHIP_BASE+'-OH_Black_D2_50_one-QGEQ.flac',
+        WORSHIP_BASE+'-OH_Black_D2_50_two-J3TL.flac'
+      ],
+      snareCloseRoom: [
+        WORSHIP_BASE+'-CloseRoom_Black_D2_50_one-8FHS.flac',
+        WORSHIP_BASE+'-CloseRoom_Black_D2_50_two-DLMC.flac'
+      ],
+      snareGhost: [
+        WORSHIP_BASE+'-TopOne_Black_D2_10_one-NDOX.flac',
+        WORSHIP_BASE+'-TopOne_Black_D2_10_two-QJ6N.flac'
+      ],
+      snareGhostBottom: [
+        WORSHIP_BASE+'-Bottom_Black_D2_10_one-1J07.flac',
+        WORSHIP_BASE+'-Bottom_Black_D2_10_two-TD31.flac'
+      ],
+      snareGhostOH: [
+        WORSHIP_BASE+'-OH_Black_D2_10_one-UD4F.flac',
+        WORSHIP_BASE+'-OH_Black_D2_10_two-D1EG.flac'
+      ],
+      snareRim: [
+        WORSHIP_BASE+'TopOne_Black_D2_50_one-94P3.flac',
+        WORSHIP_BASE+'TopOne_Black_D2_50_two-UWYS.flac'
+      ],
+      snareFlam: [
+        WORSHIP_BASE+'-TopOne_Black_D2_50_one-TPAQ.flac',
+        WORSHIP_BASE+'-TopOne_Black_D2_50_two-JA3U.flac'
+      ],
+      tom1: [
+        WORSHIP_BASE+'-TopOne_D3_30_one-XPRP.flac',
+        WORSHIP_BASE+'-TopOne_D3_30_two-NJUD.flac'
+      ],
+      tom2: [
+        WORSHIP_BASE+'-TopOne_D3_30_one-XPRP.flac',
+        WORSHIP_BASE+'-TopOne_D3_30_two-NJUD.flac'
+      ],
+      floor1: [
+        WORSHIP_BASE+'-TopOne_D3_30_one-XPRP.flac',
+        WORSHIP_BASE+'-TopOne_D3_30_two-NJUD.flac'
+      ],
+      floor2: [
+        WORSHIP_BASE+'-TopOne_D3_30_one-XPRP.flac',
+        WORSHIP_BASE+'-TopOne_D3_30_two-NJUD.flac'
+      ],
+      hihatClosedSoft: [
+        WORSHIP_BASE+'HatMic_A2_20_one-GU63.flac',
+        WORSHIP_BASE+'HatMic_A2_20_two-VJNC.flac'
+      ],
+      hihatTightSoft: [
+        WORSHIP_BASE+'HatMic_D2_10_one-2LZ3.flac',
+        WORSHIP_BASE+'HatMic_D2_10_two-UTVY.flac'
+      ],
+      hhpedalHatMic: [
+        WORSHIP_BASE+'HatMic_F2_20_one-35LR.flac',
+        WORSHIP_BASE+'HatMic_F2_20_two-DSEK.flac'
+      ],
+      hhpedalOH: [
+        WORSHIP_BASE+'OH_F2_20_one-GZYD.flac',
+        WORSHIP_BASE+'OH_F2_20_two-J722.flac'
+      ],
+      hhpedalChickMid: [
+        VIRT_HH_BASE+'mid/hh/mid_hh_pedal_vl2_rr1.flac',
+        VIRT_HH_BASE+'mid/hh/mid_hh_pedal_vl2_rr2.flac',
+        VIRT_HH_BASE+'mid/hh/mid_hh_pedal_vl2_rr3.flac',
+        VIRT_HH_BASE+'mid/hh/mid_hh_pedal_vl2_rr4.flac'
+      ],
+      hhpedalChickOH: [
+        VIRT_HH_BASE+'oh/hh/oh_hh_pedal_vl2_rr1.flac',
+        VIRT_HH_BASE+'oh/hh/oh_hh_pedal_vl2_rr2.flac',
+        VIRT_HH_BASE+'oh/hh/oh_hh_pedal_vl2_rr3.flac',
+        VIRT_HH_BASE+'oh/hh/oh_hh_pedal_vl2_rr4.flac'
+      ],
+      hhpedalChickRoom: [
+        VIRT_HH_BASE+'room/hh/room_hh_pedal_vl2_rr1.flac',
+        VIRT_HH_BASE+'room/hh/room_hh_pedal_vl2_rr2.flac',
+        VIRT_HH_BASE+'room/hh/room_hh_pedal_vl2_rr3.flac',
+        VIRT_HH_BASE+'room/hh/room_hh_pedal_vl2_rr4.flac'
+      ],
+      ride: [
+        WORSHIP_BASE+'RideMic_D3_30_one-KDE4.flac',
+        WORSHIP_BASE+'RideMic_D3_30_two-JK2D.flac'
+      ],
+      rideBell: [
+        WORSHIP_BASE+'RideMic_E3_10_one-A5YV.flac',
+        WORSHIP_BASE+'RideMic_E3_10_two-K673.flac'
+      ],
+      crashOH: [
+        WORSHIP_BASE+'OH_D3_30_one-2TAZ.flac',
+        WORSHIP_BASE+'OH_D3_30_two-VL4B.flac'
+      ],
+      crashCloseRoom: [
+        WORSHIP_BASE+'CloseRoom_D3_30_one-XG4E.flac',
+        WORSHIP_BASE+'CloseRoom_D3_30_two-F0XY.flac'
+      ],
+      crashFarRooms: [
+        WORSHIP_BASE+'FarRooms_D3_30_one-Z5F8.flac',
+        WORSHIP_BASE+'FarRooms_D3_30_two-LYEE.flac'
+      ],
+      crashMidSide: [
+        WORSHIP_BASE+'MidSide_D3_30_one-4CA9.flac',
+        WORSHIP_BASE+'MidSide_D3_30_two-6PJE.flac'
+      ]
+    }
+  }
+};
+
+var instruments = [
+  {id:'crash',name:'Crash',type:'cym',noteY:44,sample:'crash',rate:1,cycle:['normal','accent','swell']},
+  {id:'hihat',name:'Hi-Hat',type:'cym',noteY:58,sample:'hihat',rate:1,cycle:['normal','ghost']},
+  {id:'ride',name:'Ride',type:'cym',noteY:52,sample:'ride',rate:1,cycle:['normal','ghost','bell']},
+  {id:'tom1',name:'Tom 10"',type:'drum',noteY:72,sample:'htom',rate:1.08,cycle:['normal','ghost','flam']},
+  {id:'tom2',name:'Tom 12"',type:'drum',noteY:79,sample:'htom',rate:0.94,cycle:['normal','ghost','flam']},
+  {id:'floor1',name:'Surdo 14"',type:'drum',noteY:93,sample:'ltom',rate:1.03,cycle:['normal','ghost','flam']},
+  {id:'floor2',name:'Surdo 16"',type:'drum',noteY:107,sample:'ltom',rate:0.86,cycle:['normal','ghost','flam']},
+  {id:'snare',name:'Caixa',type:'drum',noteY:86,sample:'snare',rate:1,cycle:['normal','ghost','accent','flam']},
+  {id:'kick',name:'Bumbo',type:'drum',noteY:114,sample:'kick',rate:1,cycle:['normal','ghost']},
+  {id:'hhpedal',name:'Hi-Hat pedal',type:'cym',noteY:121,sample:'hhpedal',rate:1,cycle:['normal','ghost','chick']}
+];
+
+var ART_LABELS = {
+  normal:'Normal',
+  ghost:'Ghost',
+  accent:'Acento',
+  flam:'Flam',
+  bell:'C\u00fapula',
+  swell:'Crescente',
+  chick:'Chick'
+};
+
+function articulationLabel(instId,a) {
+  if (instId === 'snare' && a === 'accent') return 'Aro';
+  if (instId === 'crash' && a === 'accent') return 'Choke';
+  return ART_LABELS[a] || a;
+}
+
+function articulationSymbol(instId,a) {
+  if (!a) return '';
+  if (a === 'normal') return '\u00b7';
+  if (a === 'ghost') return '\u25cb';
+  if (instId === 'snare' && a === 'accent') return 'R';
+  if (instId === 'crash' && a === 'accent') return 'x';
+  if (instId === 'crash' && a === 'swell') return '\u21e1';
+  if (a === 'flam') return '\u224b';
+  if (a === 'bell') return '\u25c6';
+  if (a === 'chick') return 'C';
+  if (a === 'accent') return '^';
+  return '\u00b7';
+}
+
+var ESSENTIAL = ['hihat','snare','kick'];
+
+function $(selector) {
+  return document.querySelector(selector);
+}
+
+function all(selector) {
+  return document.querySelectorAll(selector);
+}
+
+function uid() {
+  return 'id_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36);
+}
+
+function deepCopy(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function (m) {
+    var map = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+    return map[m];
+  });
+}
+
+function patternIcon(type) {
+  var map = {
+    'Groove':'\ud83e\udd41',
+    'Virada':'\u21aa',
+    'Varia\u00e7\u00e3o':'\u224b',
+    'Entrada':'\u25b6',
+    'Transi\u00e7\u00e3o':'\u2192',
+    'Final':'\u25a0'
+  };
+  return map[type] || '\u2022';
+}
+
+var db = {version:13,settings:{kitPreset:'rock'},songs:[]};
+var mode = 'student';
+var currentSongId = null;
+var currentSectionId = null;
+var currentPatternId = null;
+var editingSongId = null;
+var newPatternSectionId = null;
+
+var adminToken = '';
+try {
+  adminToken = window.sessionStorage.getItem('DRUMSCORE_ADMIN_TOKEN') || '';
+} catch (e) {
+  adminToken = '';
+}
+
+var editorReadOnly = false;
+var editorReturn = 'adminSongView';
+var measures = 2;
+var subdivision = 'sixteenth';
+var data = {};
+var visibleInstruments = {};
+
+var SUBDIVISIONS = {
+  eighth:{
+    label:'Colcheias',
+    shortLabel:'Colcheias (8)',
+    perBeat:2,
+    perMeasure:8,
+    labels:['','&']
+  },
+  sixteenth:{
+    label:'Semicolcheias',
+    shortLabel:'Semicolcheias (16)',
+    perBeat:4,
+    perMeasure:16,
+    labels:['','e','&','a']
+  },
+  triplet:{
+    label:'Tercinas',
+    shortLabel:'Tercinas (12)',
+    perBeat:3,
+    perMeasure:12,
+    labels:['','2','3']
+  },
+  sextuplet:{
+    label:'Sextinas',
+    shortLabel:'Sextinas (24)',
+    perBeat:6,
+    perMeasure:24,
+    labels:['','2','3','4','5','6']
+  }
+};
+
+function validSubdivision(value) {
+  return !!SUBDIVISIONS[value];
+}
+
+function subdivisionConfig() {
+  return SUBDIVISIONS[subdivision] || SUBDIVISIONS.sixteenth;
+}
+
+function stepsPerMeasure() {
+  return subdivisionConfig().perMeasure;
+}
+
+function stepsPerBeat() {
+  return subdivisionConfig().perBeat;
+}
+
+var audioCtx = null;
+var sampleBuffers = {};
+var reversedSampleBuffers = {};
+var sampleRoundRobin = {};
+var impulseBuffer = null;
+var editorAudioGraph = null;
+var editorAudioGraphPreset = '';
+var playing = false;
+var playTimer = null;
+var playStep = 0;
+
+function setAllVisible() {
+  var i;
+  visibleInstruments = {};
+  for (i=0; i<instruments.length; i++) {
+    visibleInstruments[instruments[i].id] = true;
+  }
+}
+
+setAllVisible();
+
+function setSyncStatus(text, type) {
+  var el = $('#syncStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove('ok');
+  el.classList.remove('err');
+  if (type) el.classList.add(type);
+}
+
+function showFatal(message) {
+  setSyncStatus('Erro: ' + message, 'err');
+  window.alert(message);
+}
+
+function serverLoad() {
+  setSyncStatus('Carregando do Drive...');
+  google.script.run
+    .withSuccessHandler(function (result) {
+      if (!result || !result.success) {
+        showFatal((result && result.error) || 'Falha ao carregar os dados.');
+        db = {version:13,settings:{kitPreset:'rock'},songs:[]};
+        renderStudentLibrary();
+        return;
+      }
+
+      db = result.data || {version:13,settings:{kitPreset:'rock'},songs:[]};
+      if (!db.songs || !Array.isArray(db.songs)) db.songs = [];
+      if (!db.settings || typeof db.settings !== 'object') db.settings = {};
+      if (db.settings.kitPreset !== 'rock' && db.settings.kitPreset !== 'worship') {
+        db.settings.kitPreset = 'rock';
+      }
+      db.version = 13;
+
+      var i, j, k, song, sec, p;
+      for (i=0; i<db.songs.length; i++) {
+        song = db.songs[i];
+        if (song.kitPreset !== 'rock' && song.kitPreset !== 'worship') {
+          song.kitPreset = db.settings.kitPreset;
+        }
+        if (!song.sections) song.sections = [];
+        if (!song.structure) song.structure = [];
+        for (j=0; j<song.sections.length; j++) {
+          sec = song.sections[j];
+          if (!sec.patterns) sec.patterns = [];
+          for (k=0; k<sec.patterns.length; k++) {
+            p = sec.patterns[k];
+            if (Object.prototype.hasOwnProperty.call(p,'bpm')) delete p.bpm;
+            if (p.subdivision !== 'eighth' &&
+                p.subdivision !== 'sixteenth' &&
+                p.subdivision !== 'triplet' &&
+                p.subdivision !== 'sextuplet') {
+              p.subdivision = 'sixteenth';
+            }
+
+            p.data = normalizeLegacyArticulations(p.data || {});
+          }
+        }
+      }
+
+      setSyncStatus('Conectado ao Drive','ok');
+      updateKitSourceNote();
+      renderStudentLibrary();
+    })
+    .withFailureHandler(function (err) {
+      db = {version:13,settings:{kitPreset:'rock'},songs:[]};
+      showFatal('Falha na comunica\u00e7\u00e3o com o Apps Script: ' + (err && err.message ? err.message : err));
+      renderStudentLibrary();
+    })
+    .apiGetData();
+}
+
+function saveDB(successText) {
+  db.version = 13;
+
+  if (!adminToken) {
+    showFatal('Você precisa entrar como Administrador para salvar alterações.');
+    return;
+  }
+
+  setSyncStatus('Salvando no Drive...');
+
+  google.script.run
+    .withSuccessHandler(function (result) {
+      if (!result || !result.success) {
+        if (result && result.authRequired) {
+          clearAdminSession();
+          setSyncStatus('Sessão expirada','err');
+          window.alert('Sua sessão de Administrador expirou. Entre novamente.');
+          renderStudentLibrary();
+          return;
+        }
+
+        showFatal((result && result.error) || 'Falha ao salvar os dados.');
+        return;
+      }
+
+      setSyncStatus(successText || 'Salvo no Drive','ok');
+    })
+    .withFailureHandler(function (err) {
+      showFatal('Falha ao salvar no Google Drive: ' + (err && err.message ? err.message : err));
+    })
+    .apiSaveDataAdmin(deepCopy(db),adminToken);
+}
+
+function currentSong() {
+  var i;
+  for (i=0; i<db.songs.length; i++) {
+    if (db.songs[i].id === currentSongId) return db.songs[i];
+  }
+  return null;
+}
+
+function currentSection() {
+  var song = currentSong();
+  var i;
+  if (!song) return null;
+  for (i=0; i<song.sections.length; i++) {
+    if (song.sections[i].id === currentSectionId) return song.sections[i];
+  }
+  return null;
+}
+
+function currentPattern() {
+  var sec = currentSection();
+  var i;
+  if (!sec) return null;
+  for (i=0; i<sec.patterns.length; i++) {
+    if (sec.patterns[i].id === currentPatternId) return sec.patterns[i];
+  }
+  return null;
+}
+
+function findSection(song, id) {
+  var i;
+  for (i=0; i<song.sections.length; i++) if (song.sections[i].id === id) return song.sections[i];
+  return null;
+}
+
+function findPattern(sec, id) {
+  var i;
+  if (!sec) return null;
+  for (i=0; i<sec.patterns.length; i++) if (sec.patterns[i].id === id) return sec.patterns[i];
+  return null;
+}
+
+function makeButton(text, cls, handler) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = text;
+  b.className = cls || '';
+  b.onclick = handler;
+  return b;
+}
+
+function hideAllViews() {
+  var ids = ['adminLibraryView','adminSongView','studentLibraryView','studentSongView','editorView'];
+  var i;
+  for (i=0; i<ids.length; i++) $('#'+ids[i]).classList.add('hidden');
+}
+
+function showView(id) {
+  hideAllViews();
+  $('#'+id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+function openModal(id) {
+  $('#'+id).classList.add('show');
+}
+
+function closeModal(id) {
+  $('#'+id).classList.remove('show');
+}
+
+(function bindModalClose() {
+  var buttons = all('[data-close]');
+  var modals = all('.modal');
+  var i;
+  for (i=0; i<buttons.length; i++) {
+    buttons[i].onclick = function () {
+      closeModal(this.getAttribute('data-close'));
+    };
+  }
+  for (i=0; i<modals.length; i++) {
+    modals[i].onclick = function (e) {
+      if (e.target === this) closeModal(this.id);
+    };
+  }
+})();
+
+function clearAdminSession() {
+  adminToken = '';
+  try {
+    window.sessionStorage.removeItem('DRUMSCORE_ADMIN_TOKEN');
+  } catch (e) {}
+}
+
+function storeAdminSession(token) {
+  adminToken = token || '';
+  try {
+    if (adminToken) window.sessionStorage.setItem('DRUMSCORE_ADMIN_TOKEN',adminToken);
+  } catch (e) {}
+}
+
+function openAdminLogin() {
+  $('#adminPasswordInput').value = '';
+  $('#loginError').textContent = '';
+  openModal('loginModal');
+  window.setTimeout(function () {
+    try { $('#adminPasswordInput').focus(); } catch (e) {}
+  },50);
+}
+
+function enterAdminAuthenticated() {
+  stopPlayback();
+  mode = 'admin';
+  currentSongId = null;
+  currentSectionId = null;
+  currentPatternId = null;
+  renderAdminLibrary();
+}
+
+function enterAdminArea() {
+  if (!adminToken) {
+    openAdminLogin();
+    return;
+  }
+
+  setSyncStatus('Verificando administrador...');
+
+  google.script.run
+    .withSuccessHandler(function (result) {
+      if (result && result.success && result.authenticated) {
+        setSyncStatus('Administrador autenticado','ok');
+        enterAdminAuthenticated();
+      } else {
+        clearAdminSession();
+        setSyncStatus('Conectado ao Drive','ok');
+        openAdminLogin();
+      }
+    })
+    .withFailureHandler(function () {
+      clearAdminSession();
+      setSyncStatus('Erro de autenticação','err');
+      $('#loginError').textContent = 'Não foi possível verificar a sessão.';
+      openAdminLogin();
+    })
+    .apiCheckAdminSession(adminToken);
+}
+
+function exitAdminArea() {
+  stopPlayback();
+  var token = adminToken;
+  clearAdminSession();
+  mode = 'student';
+  currentSongId = null;
+  currentSectionId = null;
+  currentPatternId = null;
+  renderStudentLibrary();
+  setSyncStatus('Conectado ao Drive','ok');
+
+  if (token) {
+    google.script.run
+      .withSuccessHandler(function () {})
+      .withFailureHandler(function () {})
+      .apiAdminLogout(token);
+  }
+}
+
+(function bindAreaButtons() {
+  var a = all('.adminAccessBtn');
+  var e = all('.exitAdminBtn');
+  var i;
+  for (i=0; i<a.length; i++) a[i].onclick = enterAdminArea;
+  for (i=0; i<e.length; i++) e[i].onclick = exitAdminArea;
+})();
+
+$('#loginForm').onsubmit = function (e) {
+  e.preventDefault();
+
+  var password = $('#adminPasswordInput').value;
+  var submit = $('#loginSubmitBtn');
+
+  if (!password) return;
+
+  submit.disabled = true;
+  $('#loginError').textContent = '';
+  setSyncStatus('Autenticando...');
+
+  google.script.run
+    .withSuccessHandler(function (result) {
+      submit.disabled = false;
+
+      if (!result || !result.success || !result.token) {
+        $('#loginError').textContent = (result && result.error) ? result.error : 'Não foi possível entrar.';
+        setSyncStatus('Conectado ao Drive','ok');
+        return;
+      }
+
+      storeAdminSession(result.token);
+      $('#adminPasswordInput').value = '';
+      closeModal('loginModal');
+      setSyncStatus('Administrador autenticado','ok');
+      enterAdminAuthenticated();
+    })
+    .withFailureHandler(function () {
+      submit.disabled = false;
+      $('#loginError').textContent = 'Falha na comunicação com o servidor.';
+      setSyncStatus('Erro de autenticação','err');
+    })
+    .apiAdminLogin(password);
+};
+
+
+function legacyKitPreset() {
+  if (!db.settings || typeof db.settings !== 'object') {
+    db.settings = {kitPreset:'rock'};
+  }
+
+  if (db.settings.kitPreset !== 'rock' && db.settings.kitPreset !== 'worship') {
+    db.settings.kitPreset = 'rock';
+  }
+
+  return db.settings.kitPreset;
+}
+
+function activeKitPreset() {
+  var song = currentSong();
+
+  if (song) {
+    if (song.kitPreset !== 'rock' && song.kitPreset !== 'worship') {
+      song.kitPreset = legacyKitPreset();
+    }
+    return song.kitPreset;
+  }
+
+  return legacyKitPreset();
+}
+
+function kitLabel(preset) {
+  return KIT_PRESETS[preset] ? KIT_PRESETS[preset].label : 'Rock';
+}
+
+function updateKitSourceNote() {
+  var el = $('#kitSourceNote');
+  var preset = activeKitPreset();
+  var kit = KIT_PRESETS[preset];
+
+  if (el && kit) {
+    el.textContent = 'Preset de som desta música: ' + kit.label + ' — ' + kit.source + '.';
+  }
+}
+
+function resetEditorAudioGraph() {
+  editorAudioGraph = null;
+  editorAudioGraphPreset = '';
+}
+
+function renderAdminLibrary() {
+  showView('adminLibraryView');
+  var box = $('#adminSongs');
+  var i, song, patterns, j, card;
+  box.innerHTML = '';
+
+  if (!db.songs.length) {
+    box.innerHTML = '<div class="empty">Nenhuma m\u00fasica criada. Clique em &quot;+ Nova m\u00fasica&quot; para come\u00e7ar.</div>';
+    return;
+  }
+
+  for (i=0; i<db.songs.length; i++) {
+    song = db.songs[i];
+    patterns = 0;
+    for (j=0; j<song.sections.length; j++) patterns += song.sections[j].patterns.length;
+
+    card = document.createElement('div');
+    card.className = 'songCard';
+    card.setAttribute('data-song', song.id);
+    card.innerHTML =
+      '<div class="songTitle">' + escapeHtml(song.title) + '</div>' +
+      '<div class="meta">' + escapeHtml(song.artist || 'Artista n\u00e3o informado') + ' \u00b7 ' + (song.bpm || 100) + ' BPM</div>' +
+      '<div class="badges">' +
+      '<span class="badge">' + song.sections.length + ' partes</span>' +
+      '<span class="badge">' + patterns + ' padr\u00f5es</span>' +
+      '<span class="badge">' + song.structure.length + ' etapas</span>' +
+      '</div>';
+
+    card.onclick = function () {
+      currentSongId = this.getAttribute('data-song');
+      renderAdminSong();
+    };
+    box.appendChild(card);
+  }
+}
+
+$('#newSongBtn').onclick = function () {
+  editingSongId = null;
+  $('#songModalTitle').textContent = 'Nova m\u00fasica';
+  $('#songNameInput').value = '';
+  $('#songArtistInput').value = '';
+  $('#songBpmInput').value = 100;
+  openModal('songModal');
+};
+
+$('#songForm').onsubmit = function (e) {
+  e.preventDefault();
+
+  var title = $('#songNameInput').value.trim();
+  var artist = $('#songArtistInput').value.trim();
+  var bpmValue = parseInt($('#songBpmInput').value,10);
+  var i, song;
+
+  if (!title) return;
+  if (!bpmValue || bpmValue < 30) bpmValue = 100;
+  if (bpmValue > 300) bpmValue = 300;
+
+  if (editingSongId) {
+    for (i=0; i<db.songs.length; i++) {
+      if (db.songs[i].id === editingSongId) {
+        db.songs[i].title = title;
+        db.songs[i].artist = artist;
+        db.songs[i].bpm = bpmValue;
+        currentSongId = db.songs[i].id;
+        break;
+      }
+    }
+  } else {
+    song = {id:uid(),title:title,artist:artist,bpm:bpmValue,kitPreset:legacyKitPreset(),sections:[],structure:[]};
+    db.songs.push(song);
+    currentSongId = song.id;
+  }
+
+  closeModal('songModal');
+  saveDB();
+  renderAdminSong();
+};
+
+function renderAdminSong() {
+  var song = currentSong();
+  if (!song) {
+    renderAdminLibrary();
+    return;
+  }
+
+  showView('adminSongView');
+  $('#adminSongTitle').textContent = song.title;
+  $('#adminSongMeta').textContent = (song.artist || 'Artista n\u00e3o informado') + ' \u00b7 ' + song.bpm + ' BPM \u00b7';
+  $('#adminSongKitPreset').value = activeKitPreset();
+  updateKitSourceNote();
+  renderAdminSections();
+  renderAdminTimeline();
+}
+
+$('#adminSongKitPreset').onchange = function () {
+  var song = currentSong();
+  var preset = this.value;
+
+  if (!song) return;
+  if (preset !== 'rock' && preset !== 'worship') return;
+
+  song.kitPreset = preset;
+  resetEditorAudioGraph();
+  updateKitSourceNote();
+  saveDB('Preset da música salvo no Drive');
+};
+
+$('#adminBackLibrary').onclick = function () {
+  currentSongId = null;
+  renderAdminLibrary();
+};
+
+$('#editSongBtn').onclick = function () {
+  var song = currentSong();
+  if (!song) return;
+  editingSongId = song.id;
+  $('#songModalTitle').textContent = 'Editar m\u00fasica';
+  $('#songNameInput').value = song.title;
+  $('#songArtistInput').value = song.artist || '';
+  $('#songBpmInput').value = song.bpm || 100;
+  openModal('songModal');
+};
+
+$('#deleteSongBtn').onclick = function () {
+  var song = currentSong();
+  var i;
+  if (!song) return;
+  if (!window.confirm('Excluir a m\u00fasica "' + song.title + '" e todos os padr\u00f5es dela?')) return;
+
+  for (i=db.songs.length-1; i>=0; i--) {
+    if (db.songs[i].id === song.id) db.songs.splice(i,1);
+  }
+
+  currentSongId = null;
+  saveDB();
+  renderAdminLibrary();
+};
+
+(function bindAdminTabs() {
+  var tabs = all('[data-admin-tab]');
+  var i;
+  for (i=0; i<tabs.length; i++) {
+    tabs[i].onclick = function () {
+      var j;
+      for (j=0; j<tabs.length; j++) tabs[j].classList.remove('active');
+      this.classList.add('active');
+
+      if (this.getAttribute('data-admin-tab') === 'parts') {
+        $('#adminPartsTab').classList.remove('hidden');
+        $('#adminStructureTab').classList.add('hidden');
+      } else {
+        $('#adminPartsTab').classList.add('hidden');
+        $('#adminStructureTab').classList.remove('hidden');
+      }
+    };
+  }
+})();
+
+$('#newSectionBtn').onclick = function () {
+  $('#sectionNameInput').value = '';
+  openModal('sectionModal');
+};
+
+$('#sectionForm').onsubmit = function (e) {
+  e.preventDefault();
+  var song = currentSong();
+  var name = $('#sectionNameInput').value.trim();
+  if (!song || !name) return;
+
+  song.sections.push({
+    id:uid(),
+    name:name,
+    type:$('#sectionTypeInput').value,
+    patterns:[]
+  });
+
+  closeModal('sectionModal');
+  saveDB();
+  renderAdminSections();
+};
+
+function renderAdminSections() {
+  var song = currentSong();
+  var box = $('#adminSections');
+  var i, sec, wrap, head, acts, list, j, p, row, pa;
+  if (!song) return;
+
+  box.innerHTML = '';
+
+  if (!song.sections.length) {
+    box.innerHTML = '<div class="empty">Crie a primeira parte da m\u00fasica: Intro, Verso, Refr\u00e3o, Ponte...</div>';
+    return;
+  }
+
+  for (i=0; i<song.sections.length; i++) {
+    sec = song.sections[i];
+    wrap = document.createElement('div');
+    wrap.className = 'section';
+
+    head = document.createElement('div');
+    head.className = 'sectionHead';
+    head.innerHTML =
+      '<div><span class="badge">' + escapeHtml(sec.type) + '</span> <strong>' + escapeHtml(sec.name) + '</strong></div>';
+
+    acts = document.createElement('div');
+    acts.className = 'actions';
+
+    (function (sectionId, sectionName) {
+      acts.appendChild(makeButton('+ Padr\u00e3o','',function () {
+        newPatternSectionId = sectionId;
+        $('#patternNameInput').value = '';
+        $('#patternMeasuresInput').value = 2;
+        openModal('patternModal');
+      }));
+
+      acts.appendChild(makeButton('Excluir parte','danger',function () {
+        var s = currentSong();
+        var a;
+        if (!window.confirm('Excluir "' + sectionName + '"?')) return;
+
+        for (a=s.sections.length-1; a>=0; a--) if (s.sections[a].id === sectionId) s.sections.splice(a,1);
+        for (a=s.structure.length-1; a>=0; a--) if (s.structure[a].sectionId === sectionId) s.structure.splice(a,1);
+
+        saveDB();
+        renderAdminSections();
+        renderAdminTimeline();
+      }));
+    })(sec.id,sec.name);
+
+    head.appendChild(acts);
+    wrap.appendChild(head);
+
+    list = document.createElement('div');
+    list.className = 'patternList';
+
+    if (!sec.patterns.length) {
+      list.innerHTML = '<div class="empty">Nenhum groove ou virada nesta parte.</div>';
+    } else {
+      for (j=0; j<sec.patterns.length; j++) {
+        p = sec.patterns[j];
+        row = document.createElement('div');
+        row.className = 'patternRow';
+        row.innerHTML =
+          '<div class="patternIcon">' + patternIcon(p.type) + '</div>' +
+          '<div><div class="patternName">' + escapeHtml(p.name) + '</div>' +
+          '<div class="meta">' + escapeHtml(p.type) + ' \u00b7 ' + p.measures + ' compasso(s) \u00b7 ' +
+          escapeHtml((SUBDIVISIONS[p.subdivision] || SUBDIVISIONS.sixteenth).label) + ' \u00b7 ' +
+          song.bpm + ' BPM</div></div>';
+
+        pa = document.createElement('div');
+        pa.className = 'actions';
+
+        (function (sectionId2, patternId2, patternName2) {
+          pa.appendChild(makeButton('Editar grade','primary',function () {
+            openEditor(song.id,sectionId2,patternId2,false,'adminSongView');
+          }));
+
+          pa.appendChild(makeButton('Duplicar','',function () {
+            var s2 = currentSong();
+            var sec2 = findSection(s2,sectionId2);
+            var p2 = findPattern(sec2,patternId2);
+            var cp;
+            if (!p2) return;
+            cp = deepCopy(p2);
+            cp.id = uid();
+            cp.name = p2.name + ' (c\u00f3pia)';
+            sec2.patterns.push(cp);
+            saveDB();
+            renderAdminSections();
+          }));
+
+          pa.appendChild(makeButton('Excluir','danger',function () {
+            var s3 = currentSong();
+            var sec3 = findSection(s3,sectionId2);
+            var a3;
+            if (!window.confirm('Excluir "' + patternName2 + '"?')) return;
+
+            for (a3=sec3.patterns.length-1; a3>=0; a3--) {
+              if (sec3.patterns[a3].id === patternId2) sec3.patterns.splice(a3,1);
+            }
+
+            for (a3=0; a3<s3.structure.length; a3++) {
+              if (s3.structure[a3].patternId === patternId2) s3.structure[a3].patternId = null;
+            }
+
+            saveDB();
+            renderAdminSections();
+            renderAdminTimeline();
+          }));
+        })(sec.id,p.id,p.name);
+
+        row.appendChild(pa);
+        list.appendChild(row);
+      }
+    }
+
+    wrap.appendChild(list);
+    box.appendChild(wrap);
+  }
+}
+
+$('#patternForm').onsubmit = function (e) {
+  e.preventDefault();
+
+  var song = currentSong();
+  var sec = findSection(song,newPatternSectionId);
+  var name = $('#patternNameInput').value.trim();
+  var m = parseInt($('#patternMeasuresInput').value,10);
+  var p;
+
+  if (!song || !sec || !name) return;
+  if (!m || m < 1) m = 2;
+  if (m > 16) m = 16;
+
+  p = {
+    id:uid(),
+    name:name,
+    type:$('#patternTypeInput').value,
+    measures:m,
+    subdivision:'sixteenth',
+    visibleInstruments:[],
+    data:{}
+  };
+
+  var x;
+  for (x=0; x<instruments.length; x++) p.visibleInstruments.push(instruments[x].id);
+
+  sec.patterns.push(p);
+  saveDB();
+  closeModal('patternModal');
+  openEditor(song.id,sec.id,p.id,false,'adminSongView');
+};
+
+$('#addStageBtn').onclick = function () {
+  var song = currentSong();
+  var sel = $('#stageSectionInput');
+  var i, opt;
+
+  if (!song || !song.sections.length) {
+    window.alert('Crie pelo menos uma parte primeiro.');
+    return;
+  }
+
+  sel.innerHTML = '';
+  for (i=0; i<song.sections.length; i++) {
+    opt = document.createElement('option');
+    opt.value = song.sections[i].id;
+    opt.textContent = song.sections[i].name;
+    sel.appendChild(opt);
+  }
+
+  fillStagePatterns();
+  $('#stageLabelInput').value = '';
+  openModal('stageModal');
+};
+
+$('#stageSectionInput').onchange = fillStagePatterns;
+
+function fillStagePatterns() {
+  var song = currentSong();
+  var sec = song ? findSection(song,$('#stageSectionInput').value) : null;
+  var sel = $('#stagePatternInput');
+  var i, opt;
+
+  sel.innerHTML = '';
+  opt = document.createElement('option');
+  opt.value = '';
+  opt.textContent = 'Sem padr\u00e3o associado';
+  sel.appendChild(opt);
+
+  if (!sec) return;
+
+  for (i=0; i<sec.patterns.length; i++) {
+    opt = document.createElement('option');
+    opt.value = sec.patterns[i].id;
+    opt.textContent = sec.patterns[i].name + ' (' + sec.patterns[i].type + ')';
+    sel.appendChild(opt);
+  }
+}
+
+$('#stageForm').onsubmit = function (e) {
+  e.preventDefault();
+  var song = currentSong();
+  var sec = song ? findSection(song,$('#stageSectionInput').value) : null;
+  if (!song || !sec) return;
+
+  song.structure.push({
+    id:uid(),
+    sectionId:sec.id,
+    patternId:$('#stagePatternInput').value || null,
+    label:$('#stageLabelInput').value.trim() || sec.name
+  });
+
+  closeModal('stageModal');
+  saveDB();
+  renderAdminTimeline();
+};
+
+function renderAdminTimeline() {
+  var song = currentSong();
+  var box = $('#adminTimeline');
+  var i, st, sec, p, row, acts;
+
+  if (!song) return;
+  box.innerHTML = '';
+
+  if (!song.structure.length) {
+    box.innerHTML = '<div class="empty">A estrutura ainda est\u00e1 vazia.</div>';
+    return;
+  }
+
+  for (i=0; i<song.structure.length; i++) {
+    st = song.structure[i];
+    sec = findSection(song,st.sectionId);
+    p = sec ? findPattern(sec,st.patternId) : null;
+
+    row = document.createElement('div');
+    row.className = 'timelineItem';
+    row.innerHTML =
+      '<div class="orderNum">' + (i+1) + '</div>' +
+      '<div><strong>' + escapeHtml(st.label || (sec ? sec.name : 'Parte')) + '</strong>' +
+      '<div class="meta">' + escapeHtml(sec ? sec.name : 'Parte removida') + ' \u2192 ' + escapeHtml(p ? p.name : 'Sem padr\u00e3o') + '</div></div>';
+
+    acts = document.createElement('div');
+    acts.className = 'actions';
+
+    (function (idx) {
+      acts.appendChild(makeButton('\u2191','',function () { moveStage(idx,-1); }));
+      acts.appendChild(makeButton('\u2193','',function () { moveStage(idx,1); }));
+      acts.appendChild(makeButton('Duplicar','',function () {
+        var s = currentSong();
+        var cp = deepCopy(s.structure[idx]);
+        cp.id = uid();
+        s.structure.splice(idx+1,0,cp);
+        saveDB();
+        renderAdminTimeline();
+      }));
+      acts.appendChild(makeButton('Excluir','danger',function () {
+        var s = currentSong();
+        s.structure.splice(idx,1);
+        saveDB();
+        renderAdminTimeline();
+      }));
+    })(i);
+
+    row.appendChild(acts);
+    box.appendChild(row);
+  }
+}
+
+function moveStage(index, delta) {
+  var song = currentSong();
+  var target = index + delta;
+  var temp;
+
+  if (!song || target < 0 || target >= song.structure.length) return;
+
+  temp = song.structure[index];
+  song.structure[index] = song.structure[target];
+  song.structure[target] = temp;
+
+  saveDB();
+  renderAdminTimeline();
+}
+
+function renderStudentLibrary() {
+  showView('studentLibraryView');
+
+  var box = $('#studentSongs');
+  var i, song, patterns, j, card;
+  box.innerHTML = '';
+
+  if (!db.songs.length) {
+    box.innerHTML = '<div class="empty">Ainda n\u00e3o h\u00e1 m\u00fasicas publicadas.</div>';
+    return;
+  }
+
+  for (i=0; i<db.songs.length; i++) {
+    song = db.songs[i];
+    patterns = 0;
+    for (j=0; j<song.sections.length; j++) patterns += song.sections[j].patterns.length;
+
+    card = document.createElement('div');
+    card.className = 'songCard';
+    card.setAttribute('data-song',song.id);
+    card.innerHTML =
+      '<div class="songTitle">' + escapeHtml(song.title) + '</div>' +
+      '<div class="meta">' + escapeHtml(song.artist || 'Artista n\u00e3o informado') + ' \u00b7 ' + song.bpm + ' BPM</div>' +
+      '<div class="badges"><span class="badge">' + song.sections.length + ' partes</span>' +
+      '<span class="badge">' + patterns + ' exerc\u00edcios</span></div>';
+
+    card.onclick = function () {
+      currentSongId = this.getAttribute('data-song');
+      renderStudentSong();
+    };
+    box.appendChild(card);
+  }
+}
+
+function renderStudentSong() {
+  var song = currentSong();
+  if (!song) {
+    renderStudentLibrary();
+    return;
+  }
+
+  showView('studentSongView');
+  $('#studentSongTitle').textContent = song.title;
+  $('#studentSongMeta').textContent = (song.artist || 'Artista n\u00e3o informado') + ' \u00b7 ' + song.bpm + ' BPM';
+
+  renderStudentTimeline();
+  renderStudentSections();
+}
+
+$('#studentBackLibrary').onclick = function () {
+  currentSongId = null;
+  renderStudentLibrary();
+};
+
+function renderStudentTimeline() {
+  var song = currentSong();
+  var box = $('#studentTimeline');
+  var card = $('#studentStructureCard');
+  var i, st, sec, p, row;
+
+  box.innerHTML = '';
+
+  if (!song.structure.length) {
+    card.classList.add('hidden');
+    return;
+  }
+
+  card.classList.remove('hidden');
+
+  for (i=0; i<song.structure.length; i++) {
+    st = song.structure[i];
+    sec = findSection(song,st.sectionId);
+    p = sec ? findPattern(sec,st.patternId) : null;
+
+    row = document.createElement('div');
+    row.className = 'timelineItem' + (p ? ' studentPattern' : '');
+    row.innerHTML =
+      '<div class="orderNum">' + (i+1) + '</div>' +
+      '<div><strong>' + escapeHtml(st.label || (sec ? sec.name : 'Parte')) + '</strong>' +
+      '<div class="meta">' + escapeHtml(p ? p.name : 'Sem padr\u00e3o associado') + '</div></div>';
+
+    if (p) {
+      (function (sectionId, patternId) {
+        row.onclick = function () {
+          openEditor(song.id,sectionId,patternId,true,'studentSongView');
+        };
+      })(sec.id,p.id);
+    }
+
+    box.appendChild(row);
+  }
+}
+
+function renderStudentSections() {
+  var song = currentSong();
+  var box = $('#studentSections');
+  var i, sec, wrap, list, j, p, row;
+  var hasAny = false;
+
+  box.innerHTML = '';
+
+  for (i=0; i<song.sections.length; i++) {
+    sec = song.sections[i];
+    if (!sec.patterns.length) continue;
+    hasAny = true;
+
+    wrap = document.createElement('div');
+    wrap.className = 'section';
+    wrap.innerHTML =
+      '<div class="sectionHead"><div><span class="badge">' + escapeHtml(sec.type) + '</span> <strong>' + escapeHtml(sec.name) + '</strong></div></div>';
+
+    list = document.createElement('div');
+    list.className = 'patternList';
+
+    for (j=0; j<sec.patterns.length; j++) {
+      p = sec.patterns[j];
+      row = document.createElement('div');
+      row.className = 'patternRow studentPattern';
+      row.innerHTML =
+        '<div class="patternIcon">' + patternIcon(p.type) + '</div>' +
+        '<div><div class="patternName">' + escapeHtml(p.name) + '</div>' +
+        '<div class="meta">' + escapeHtml(p.type) + ' \u00b7 ' + p.measures + ' compasso(s) \u00b7 ' +
+        escapeHtml((SUBDIVISIONS[p.subdivision] || SUBDIVISIONS.sixteenth).label) + ' \u00b7 ' +
+        song.bpm + ' BPM</div></div>' +
+        '<div class="actions"><button class="primary">Abrir</button></div>';
+
+      (function (sectionId, patternId) {
+        row.onclick = function () {
+          openEditor(song.id,sectionId,patternId,true,'studentSongView');
+        };
+      })(sec.id,p.id);
+
+      list.appendChild(row);
+    }
+
+    wrap.appendChild(list);
+    box.appendChild(wrap);
+  }
+
+  if (!hasAny) {
+    box.innerHTML = '<div class="empty">Nenhuma parte dispon\u00edvel para estudo.</div>';
+  }
+}
+
+var grid = $('#grid');
+var bpmInput = $('#bpm');
+var playBtn = $('#play');
+
+function instrumentById(id) {
+  var i;
+  for (i=0; i<instruments.length; i++) if (instruments[i].id === id) return instruments[i];
+  return null;
+}
+
+function openEditor(songId, sectionId, patternId, readOnly, returnView) {
+  currentSongId = songId;
+  currentSectionId = sectionId;
+  currentPatternId = patternId;
+  editorReadOnly = readOnly;
+  editorReturn = returnView;
+
+  var song = currentSong();
+  var sec = currentSection();
+  var p = currentPattern();
+  var i;
+
+  if (!song || !sec || !p) return;
+
+  measures = p.measures || 2;
+  subdivision = validSubdivision(p.subdivision) ? p.subdivision : 'sixteenth';
+  data = normalizeLegacyArticulations(deepCopy(p.data || {}));
+  visibleInstruments = {};
+
+  if (p.visibleInstruments && p.visibleInstruments.length) {
+    for (i=0; i<p.visibleInstruments.length; i++) visibleInstruments[p.visibleInstruments[i]] = true;
+  } else {
+    setAllVisible();
+  }
+
+  bpmInput.value = song.bpm || 100;
+  bpmInput.readOnly = !readOnly;
+  bpmInput.title = readOnly ? 'BPM tempor\u00e1rio para estudo.' : 'BPM definido na m\u00fasica.';
+
+  var bpmLabel = $('#bpmControl');
+  if (bpmLabel && bpmLabel.firstChild) {
+    bpmLabel.firstChild.nodeValue = readOnly ? 'BPM de estudo ' : 'BPM da m\u00fasica ';
+  }
+
+  $('#editorTitle').textContent =
+    song.title + ' \u203a ' + sec.name + ' \u203a ' + p.name + (readOnly ? ' \u2014 Aluno' : '');
+
+  $('#piecesBtn').classList.toggle('hidden',readOnly);
+  $('#clear').classList.toggle('hidden',readOnly);
+  $('#savePattern').classList.toggle('hidden',readOnly);
+  $('#editorStructureBar').classList.toggle('hidden',readOnly);
+  $('#studentSubdivision').classList.toggle('hidden',!readOnly);
+  $('#readOnlyBadge').classList.toggle('hidden',!readOnly);
+  $('#gridCard').classList.toggle('readonly',readOnly);
+  $('#gridCard').classList.toggle('editable',!readOnly);
+
+  updateStructureUI();
+  updateKitSourceNote();
+
+  $('#status').textContent = readOnly
+    ? 'Material preparado pelo professor. Voc\u00ea pode ouvir e alterar apenas o BPM de estudo.'
+    : '';
+
+  showView('editorView');
+  updatePiecesUI();
+  buildGrid();
+}
+
+$('#editorBack').onclick = function () {
+  stopPlayback();
+  if (editorReturn === 'studentSongView') renderStudentSong();
+  else renderAdminSong();
+};
+
+$('#savePattern').onclick = function () {
+  var p = currentPattern();
+  var ids = [];
+  var i;
+
+  if (!p || editorReadOnly) return;
+
+  p.measures = measures;
+  p.subdivision = subdivision;
+  for (i=0; i<instruments.length; i++) {
+    if (visibleInstruments[instruments[i].id]) ids.push(instruments[i].id);
+  }
+  p.visibleInstruments = ids;
+  p.data = deepCopy(data);
+
+  saveDB('Padr\u00e3o salvo no Drive');
+  $('#status').textContent = 'Padr\u00e3o salvo. Sincronizando com o Google Drive...';
+};
+
+function totalSteps() {
+  return measures * stepsPerMeasure();
+}
+
+function updateStructureUI() {
+  var cfg = subdivisionConfig();
+  var options = all('.subdivisionOption');
+  var i;
+
+  $('#subdivisionBtnText').textContent = cfg.shortLabel;
+  $('#measureValue').textContent = String(measures);
+
+  var measureLabel = $('#measureLabel');
+  if (measureLabel && measureLabel.firstChild) {
+    measureLabel.firstChild.nodeValue = measures === 1 ? 'Compasso ' : 'Compassos ';
+  }
+
+  $('#gridTitle').textContent = 'Grade — 4/4 · ' + cfg.label;
+  $('#studentSubdivisionText').textContent =
+    cfg.label + ' · ' + cfg.perMeasure + ' posições/compasso';
+
+  for (i=0; i<options.length; i++) {
+    options[i].classList.toggle(
+      'active',
+      options[i].getAttribute('data-subdivision') === subdivision
+    );
+  }
+}
+
+function normalizeLegacyArticulations(patternData) {
+  var keys;
+  var i;
+  var key;
+  var instId;
+
+  if (!patternData || typeof patternData !== 'object') return {};
+
+  keys = Object.keys(patternData);
+
+  for (i=0; i<keys.length; i++) {
+    key = keys[i];
+
+    if (patternData[key] !== 'accent') continue;
+
+    instId = key.split(':')[0];
+
+    /* Caixa mantém Aro; Crash mantém Choke. */
+    if (instId === 'snare' || instId === 'crash') continue;
+
+    /* No pedal, o antigo Acento passa a ser Ghost. */
+    if (instId === 'hhpedal') {
+      patternData[key] = 'ghost';
+    } else {
+      /* Nas demais peças, o antigo Acento volta a Normal. */
+      patternData[key] = 'normal';
+    }
+  }
+
+  return patternData;
+}
+
+function noteKey(instId, step) {
+  return instId + ':' + step;
+}
+
+function nextArticulation(instId, current) {
+  var inst = instrumentById(instId);
+  var cycle = inst ? inst.cycle : ['normal'];
+  var i;
+
+  if (!current) return cycle[0];
+
+  for (i=0; i<cycle.length; i++) {
+    if (cycle[i] === current) {
+      if (i === cycle.length-1) return null;
+      return cycle[i+1];
+    }
+  }
+
+  return cycle[0];
+}
+
+function instrumentRgb(instId) {
+  var colors = {
+    crash:'251,191,36',
+    hihat:'245,158,11',
+    ride:'217,119,6',
+    hhpdeal:'180,104,28',
+    hhpedal:'180,104,28',
+    tom1:'103,232,249',
+    tom2:'56,189,248',
+    floor1:'59,130,246',
+    floor2:'99,102,241',
+    snare:'45,212,191',
+    kick:'148,163,184'
+  };
+  return colors[instId] || '161,161,170';
+}
+
+function instrumentSizeLabel(instId) {
+  if (instId === 'tom1') return '10';
+  if (instId === 'tom2') return '12';
+  if (instId === 'floor1') return '14';
+  if (instId === 'floor2') return '16';
+  return '';
+}
+
+function instrumentIconSvg(instId) {
+  if (instId === 'crash' || instId === 'ride') {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M7 12c1.5-3 8.5-3 10 0M12 12v5M9 19h6"></path></svg>';
+  }
+  if (instId === 'hihat' || instId === 'hhpedal') {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12M7 11h10M12 11v7M9 20h6"></path></svg>';
+  }
+  if (instId === 'tom1' || instId === 'tom2') {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="7" rx="6" ry="2.6"></ellipse><path d="M6 7v8c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7V7"></path></svg>';
+  }
+  if (instId === 'floor1' || instId === 'floor2') {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="6" ry="2.5"></ellipse><path d="M6 6.5v9c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-9M7 18l-1 3M17 18l1 3"></path></svg>';
+  }
+  if (instId === 'snare') {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="8" rx="6.5" ry="2.5"></ellipse><path d="M5.5 8v6c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6V8M6.5 13l11-3"></path></svg>';
+  }
+  if (instId === 'kick') {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="1.3"></circle><path d="M6 18l-2 2M18 18l2 2"></path></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"></circle></svg>';
+}
+
+function buildGrid() {
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = 'var(--grid-inst-width,142px) repeat(' + totalSteps() + ',var(--grid-step-width,34px))';
+
+  var head = document.createElement('div');
+  head.className = 'headCell instHead';
+  head.setAttribute('aria-label','Pe\u00e7as');
+  grid.appendChild(head);
+
+  var cfg = subdivisionConfig();
+  var perBeat = cfg.perBeat;
+  var perMeasure = cfg.perMeasure;
+  var s, h, w, beat, sub, withinBeat, measureNo;
+
+  for (s=0; s<totalSteps(); s++) {
+    h = document.createElement('div');
+    h.className = 'headCell';
+
+    w = s % perMeasure;
+    withinBeat = w % perBeat;
+    beat = Math.floor(w/perBeat)+1;
+    measureNo = Math.floor(s/perMeasure)+1;
+
+    if (withinBeat===0) h.classList.add('beatHead');
+    if (w===0) h.classList.add('measureHead');
+
+    sub = cfg.labels[withinBeat] || '';
+    h.textContent = (withinBeat===0) ? ('C'+measureNo+' \u00b7 '+beat) : sub;
+    grid.appendChild(h);
+  }
+
+  var i, inst, nameCell, c, a, mark;
+  for (i=0; i<instruments.length; i++) {
+    inst = instruments[i];
+    if (!visibleInstruments[inst.id]) continue;
+
+    nameCell = document.createElement('div');
+    nameCell.className = 'inst';
+    nameCell.style.setProperty('--inst-rgb',instrumentRgb(inst.id));
+    nameCell.setAttribute('title',inst.name);
+    nameCell.setAttribute('aria-label',inst.name);
+
+    var sizeLabel = instrumentSizeLabel(inst.id);
+    nameCell.innerHTML = '<span class="instIcon">' + instrumentIconSvg(inst.id) +
+      (sizeLabel ? '<span class="instSize">' + sizeLabel + '<span class="inch">&quot;</span></span>' : '') +
+      '</span>';
+    grid.appendChild(nameCell);
+
+    for (s=0; s<totalSteps(); s++) {
+      c = document.createElement('div');
+      c.className = 'cell step';
+      if ((s%perMeasure)%perBeat===0) c.classList.add('beat');
+      if (s%perMeasure===0) c.classList.add('measureStart');
+      c.setAttribute('data-step',s);
+      c.setAttribute('data-inst',inst.id);
+      c.style.setProperty('--inst-rgb',instrumentRgb(inst.id));
+
+      a = data[noteKey(inst.id,s)];
+      if (a) {
+        c.classList.add('active');
+        c.setAttribute('data-art',a);
+        mark = document.createElement('span');
+        mark.className = 'mark';
+        mark.textContent = articulationSymbol(inst.id,a);
+        c.appendChild(mark);
+      }
+
+      if (!editorReadOnly) {
+        (function (instId, step) {
+          c.onclick = function () { toggleCell(instId,step); };
+        })(inst.id,s);
+      }
+
+      grid.appendChild(c);
+    }
+  }
+}
+
+function toggleCell(instId, step) {
+  if (editorReadOnly) return;
+
+  var k = noteKey(instId,step);
+  var next = nextArticulation(instId,data[k] || null);
+  var inst = instrumentById(instId);
+
+  if (next === null) delete data[k];
+  else data[k] = next;
+
+  buildGrid();
+  $('#status').textContent = next === null
+    ? inst.name + ': nota removida.'
+    : inst.name + ': ' + articulationLabel(instId,next) + '.';
+}
+
+function visibleCount() {
+  var count = 0;
+  var i;
+  for (i=0; i<instruments.length; i++) if (visibleInstruments[instruments[i].id]) count++;
+  return count;
+}
+
+function updatePiecesUI() {
+  $('#pieceCount').textContent = visibleCount();
+  renderPieceList();
+}
+
+function renderPieceList() {
+  var box = $('#pieceList');
+  var i, inst, label, cb, span, icon;
+
+  box.innerHTML = '';
+
+  for (i=0; i<instruments.length; i++) {
+    inst = instruments[i];
+
+    label = document.createElement('label');
+    label.className = 'pieceItem';
+    label.style.setProperty('--inst-rgb',instrumentRgb(inst.id));
+
+    cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!visibleInstruments[inst.id];
+    cb.setAttribute('data-inst',inst.id);
+
+    cb.onchange = function () {
+      var id = this.getAttribute('data-inst');
+
+      if (this.checked) {
+        visibleInstruments[id] = true;
+      } else {
+        delete visibleInstruments[id];
+        if (visibleCount() === 0) {
+          visibleInstruments[id] = true;
+          this.checked = true;
+          window.alert('Deixe ao menos uma pe\u00e7a vis\u00edvel.');
+          return;
+        }
+      }
+
+      updatePiecesUI();
+      buildGrid();
+    };
+
+    icon = document.createElement('span');
+    icon.className = 'pieceIcon';
+    icon.innerHTML = instrumentIconSvg(inst.id);
+
+    span = document.createElement('span');
+    span.textContent = inst.name;
+
+    label.appendChild(cb);
+    label.appendChild(icon);
+    label.appendChild(span);
+    box.appendChild(label);
+  }
+}
+
+$('#piecesBtn').onclick = function () {
+  if (editorReadOnly) return;
+  updatePiecesUI();
+  openModal('piecesModal');
+};
+
+$('#presetEssential').onclick = function () {
+  var i;
+  visibleInstruments = {};
+  for (i=0; i<ESSENTIAL.length; i++) visibleInstruments[ESSENTIAL[i]] = true;
+  updatePiecesUI();
+  buildGrid();
+};
+
+$('#presetComplete').onclick = function () {
+  setAllVisible();
+  updatePiecesUI();
+  buildGrid();
+};
+
+
+$('#addMeasure').onclick = function () {
+  if (editorReadOnly) return;
+  if (measures < 16) measures++;
+  updateStructureUI();
+  buildGrid();
+};
+
+$('#removeMeasure').onclick = function () {
+  var newTotal, keys, i, step;
+  if (editorReadOnly || measures <= 1) return;
+
+  newTotal = (measures-1)*stepsPerMeasure();
+  keys = Object.keys(data);
+
+  for (i=0; i<keys.length; i++) {
+    step = parseInt(keys[i].split(':')[1],10);
+    if (step >= newTotal) delete data[keys[i]];
+  }
+
+  measures--;
+  updateStructureUI();
+  buildGrid();
+};
+
+$('#subdivisionBtn').onclick = function () {
+  if (editorReadOnly) return;
+  $('#subdivisionMenu').classList.toggle('show');
+};
+
+(function bindSubdivisionOptions() {
+  var options = all('.subdivisionOption');
+  var i;
+
+  for (i=0; i<options.length; i++) {
+    options[i].onclick = function () {
+      var next = this.getAttribute('data-subdivision');
+
+      if (!validSubdivision(next) || next === subdivision) {
+        $('#subdivisionMenu').classList.remove('show');
+        return;
+      }
+
+      if (Object.keys(data).length) {
+        if (!window.confirm(
+          'Alterar a subdivisão mudará a estrutura de tempo da grade. ' +
+          'Para evitar deslocar as notas existentes, a grade atual será limpa. Continuar?'
+        )) {
+          $('#subdivisionMenu').classList.remove('show');
+          return;
+        }
+        data = {};
+      }
+
+      stopPlayback();
+      subdivision = next;
+      playStep = 0;
+      $('#subdivisionMenu').classList.remove('show');
+      updateStructureUI();
+      buildGrid();
+      $('#status').textContent = 'Subdivisão alterada para ' + subdivisionConfig().label + '.';
+    };
+  }
+}());
+
+document.addEventListener('click',function (ev) {
+  var wrap = $('#subdivisionWrap');
+  if (wrap && !wrap.contains(ev.target)) {
+    $('#subdivisionMenu').classList.remove('show');
+  }
+});
+
+$('#clear').onclick = function () {
+  if (editorReadOnly) return;
+  if (window.confirm('Limpar toda a grade deste padr\u00e3o?')) {
+    data = {};
+    buildGrid();
+  }
+};
+
+function ensureAudioContext() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') return audioCtx.resume();
+  return Promise.resolve();
+}
+
+function articulationVelocity(presetName,instId,a) {
+  if (instId === 'snare') {
+    if (presetName === 'worship' && a === 'normal') return 1;
+    if (a === 'ghost' || a === 'accent' || a === 'flam') return 1;
+  }
+
+  if (a === 'ghost') {
+    if (instId === 'kick') return 0.47;
+    if (instId === 'hihat' || instId === 'ride' || instId === 'hhpedal') return 0.44;
+    return 0.46;
+  }
+
+  if (a === 'accent') return 1.08;
+  if (a === 'bell') return 1;
+  if (a === 'chick') return 0.86;
+  return 0.84;
+}
+
+function presetSamplesFor(presetName,instId,a) {
+  var kit = KIT_PRESETS[presetName] || KIT_PRESETS.rock;
+  var samples = kit.samples;
+  var layers = [];
+
+  if (instId === 'snare') {
+    if (presetName === 'worship') {
+      if (a === 'ghost') {
+        layers.push({urls:samples.snareGhost,gain:0.22,highShelf:0,lowpass:6100});
+        layers.push({urls:samples.snareGhostBottom,gain:0.13,highShelf:0,lowpass:6100});
+        layers.push({urls:samples.snareGhostOH,gain:0.055,highShelf:0,lowpass:5800});
+        return layers;
+      }
+      if (a === 'accent') {
+        layers.push({urls:samples.snareRim,gain:0.88,highShelf:0});
+        return layers;
+      }
+      if (a === 'flam') {
+        layers.push({urls:samples.snareFlam,gain:0.84,highShelf:0});
+        return layers;
+      }
+      layers.push({urls:samples.snare,gain:0.70,highShelf:0});
+      layers.push({urls:samples.snareBottom,gain:0.42,highShelf:0});
+      layers.push({urls:samples.snareOH,gain:0.24,highShelf:0});
+      layers.push({urls:samples.snareCloseRoom,gain:0.16,highShelf:0});
+      return layers;
+    }
+
+    if (a === 'ghost') {
+      layers.push({urls:samples.snareGhost,gain:0.58,highShelf:0,lowpass:6500});
+      return layers;
+    }
+    if (a === 'accent') {
+      layers.push({urls:samples.snareRim,gain:0.88,highShelf:0});
+      return layers;
+    }
+    if (a === 'flam') {
+      layers.push({urls:samples.snareFlam,gain:0.84,highShelf:0});
+      return layers;
+    }
+  }
+
+  if (presetName === 'worship' && instId === 'hihat') {
+    layers.push({
+      urls:samples.hihatClosedSoft,
+      gain:0.70,
+      highShelf:-0.5
+    });
+    layers.push({
+      urls:samples.hihatTightSoft,
+      gain:0.30,
+      highShelf:-0.5
+    });
+    return layers;
+  }
+
+  if (instId === 'hhpedal' && a === 'chick') {
+    layers.push({urls:samples.hhpedalChickMid,gain:0.5104,highShelf:0});
+    layers.push({urls:samples.hhpedalChickOH,gain:0.44,highShelf:0});
+    layers.push({urls:samples.hhpedalChickRoom,gain:0.1144,highShelf:0});
+    return layers;
+  }
+
+  if (presetName === 'worship' && instId === 'hhpedal') {
+    layers.push({urls:samples.hhpedalHatMic,gain:0.72,highShelf:0});
+    layers.push({urls:samples.hhpedalOH,gain:0.32,highShelf:0});
+    return layers;
+  }
+
+  if (presetName === 'worship' && instId === 'crash') {
+    layers.push({urls:samples.crashOH,gain:0.54,highShelf:0});
+    layers.push({urls:samples.crashCloseRoom,gain:0.48,highShelf:0});
+    layers.push({urls:samples.crashFarRooms,gain:0.24,highShelf:0});
+    layers.push({urls:samples.crashMidSide,gain:0.20,highShelf:0});
+    return layers;
+  }
+
+  if (instId === 'ride' && a === 'bell') {
+    layers.push({urls:samples.rideBell,gain:1,highShelf:0});
+    return layers;
+  }
+
+  if (instId === 'hhpedal') {
+    layers.push({urls:samples.hhpedal,gain:1,highShelf:0});
+    return layers;
+  }
+
+  layers.push({
+    urls:samples[instId] || samples.snare,
+    gain:1,
+    highShelf:0
+  });
+
+  return layers;
+}
+
+function nextSampleUrl(presetName,instId,a,layerIndex,urls) {
+  var key = presetName + ':' + instId + ':' + a + ':' + layerIndex;
+  var pos = sampleRoundRobin[key] || 0;
+  var url = urls[pos % urls.length];
+  sampleRoundRobin[key] = pos + 1;
+  return url;
+}
+
+function decodeAudio(bytes) {
+  return new Promise(function (resolve,reject) {
+    var settled = false;
+    var p;
+
+    function done(buffer) {
+      if (settled) return;
+      settled = true;
+      resolve(buffer);
+    }
+
+    function fail(error) {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    }
+
+    try {
+      p = audioCtx.decodeAudioData(bytes,done,fail);
+
+      if (p && typeof p.then === 'function') {
+        p.then(done).catch(fail);
+      }
+    } catch (e) {
+      fail(e);
+    }
+  });
+}
+
+function loadSample(url) {
+  if (sampleBuffers[url]) return Promise.resolve(sampleBuffers[url]);
+
+  return fetch(url,{mode:'cors',cache:'force-cache'})
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP '+r.status+' — '+url.split('/').pop());
+      return r.arrayBuffer();
+    })
+    .then(function (bytes) {
+      return decodeAudio(bytes);
+    })
+    .then(function (buffer) {
+      sampleBuffers[url] = buffer;
+      return buffer;
+    });
+}
+
+function reversedSampleBuffer(url) {
+  var source = sampleBuffers[url];
+  var out;
+  var ch;
+  var input;
+  var output;
+  var i;
+  var len;
+
+  if (reversedSampleBuffers[url]) return reversedSampleBuffers[url];
+  if (!source) return null;
+
+  out = audioCtx.createBuffer(
+    source.numberOfChannels,
+    source.length,
+    source.sampleRate
+  );
+
+  len = source.length;
+
+  for (ch=0; ch<source.numberOfChannels; ch++) {
+    input = source.getChannelData(ch);
+    output = out.getChannelData(ch);
+
+    for (i=0; i<len; i++) {
+      output[i] = input[len-1-i];
+    }
+  }
+
+  reversedSampleBuffers[url] = out;
+  return out;
+}
+
+function ensureImpulseBuffer() {
+  if (impulseBuffer) return impulseBuffer;
+
+  var length = Math.floor(audioCtx.sampleRate * 2.2);
+  impulseBuffer = audioCtx.createBuffer(2,length,audioCtx.sampleRate);
+
+  var ch, i, dataCh, env;
+
+  for (ch=0; ch<2; ch++) {
+    dataCh = impulseBuffer.getChannelData(ch);
+
+    for (i=0; i<length; i++) {
+      env = Math.pow(1 - i/length,2.8);
+      dataCh[i] = (Math.random()*2-1) * env;
+    }
+  }
+
+  return impulseBuffer;
+}
+
+function buildKitAudioGraph(presetName) {
+  var kit = KIT_PRESETS[presetName] || KIT_PRESETS.rock;
+
+  var input = audioCtx.createGain();
+
+  var low = audioCtx.createBiquadFilter();
+  low.type = 'lowshelf';
+  low.frequency.value = 125;
+  low.gain.value = kit.lowShelf;
+
+  var high = audioCtx.createBiquadFilter();
+  high.type = 'highshelf';
+  high.frequency.value = 4700;
+  high.gain.value = kit.highShelf;
+
+  var comp = audioCtx.createDynamicsCompressor();
+  comp.threshold.value = kit.compressor.threshold;
+  comp.knee.value = kit.compressor.knee;
+  comp.ratio.value = kit.compressor.ratio;
+  comp.attack.value = kit.compressor.attack;
+  comp.release.value = kit.compressor.release;
+
+  var dry = audioCtx.createGain();
+  dry.gain.value = 1;
+
+  var wet = audioCtx.createGain();
+  wet.gain.value = kit.room;
+
+  var convolver = audioCtx.createConvolver();
+  convolver.buffer = ensureImpulseBuffer();
+
+  var master = audioCtx.createGain();
+  master.gain.value = kit.master;
+
+  input.connect(low);
+  low.connect(high);
+  high.connect(comp);
+
+  comp.connect(dry);
+  comp.connect(convolver);
+
+  convolver.connect(wet);
+
+  dry.connect(master);
+  wet.connect(master);
+
+  master.connect(audioCtx.destination);
+
+  return {
+    preset:presetName,
+    input:input,
+    master:master
+  };
+}
+
+function getEditorAudioGraph() {
+  var preset = activeKitPreset();
+
+  if (!editorAudioGraph || editorAudioGraphPreset !== preset) {
+    editorAudioGraph = buildKitAudioGraph(preset);
+    editorAudioGraphPreset = preset;
+  }
+
+  return editorAudioGraph;
+}
+
+function urlsNeededForHit(presetName,instId,a) {
+  var layers = presetSamplesFor(presetName,instId,a);
+  var out = [];
+  var i, j;
+
+  for (i=0; i<layers.length; i++) {
+    for (j=0; j<layers[i].urls.length; j++) {
+      out.push(layers[i].urls[j]);
+    }
+  }
+
+  return out;
+}
+
+function requiredUrls() {
+  var preset = activeKitPreset();
+  var urls = {};
+  var keys = Object.keys(data);
+  var i, parts, instId, a, list, j;
+
+  for (i=0; i<keys.length; i++) {
+    parts = keys[i].split(':');
+    instId = parts[0];
+
+    if (!visibleInstruments[instId]) continue;
+
+    a = data[keys[i]];
+    list = urlsNeededForHit(preset,instId,a);
+
+    for (j=0; j<list.length; j++) {
+      urls[list[j]] = true;
+    }
+  }
+
+  return Object.keys(urls);
+}
+
+function preloadRequired() {
+  var urls = requiredUrls();
+  var promises = [];
+  var i;
+
+  $('#status').textContent = urls.length
+    ? 'Carregando preset ' + kitLabel(activeKitPreset()) + '...'
+    : 'A grade está vazia.';
+
+  for (i=0; i<urls.length; i++) {
+    promises.push(loadSample(urls[i]));
+  }
+
+  return Promise.all(promises);
+}
+
+function fallbackHit(instId,t,vel,graph) {
+  if (instId === 'kick') {
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+
+    o.frequency.setValueAtTime(120,t);
+    o.frequency.exponentialRampToValueAtTime(48,t+0.12);
+
+    g.gain.setValueAtTime(0.6*vel,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.22);
+
+    o.connect(g);
+    g.connect(graph.input);
+
+    o.start(t);
+    o.stop(t+0.24);
+    return;
+  }
+
+  var len = Math.floor(audioCtx.sampleRate*0.16);
+  var b = audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  var d = b.getChannelData(0);
+  var i;
+
+  for (i=0; i<len; i++) {
+    d[i] = Math.random()*2-1;
+  }
+
+  var src = audioCtx.createBufferSource();
+  var gain = audioCtx.createGain();
+
+  src.buffer = b;
+  gain.gain.setValueAtTime(0.18*vel,t);
+  gain.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+
+  src.connect(gain);
+  gain.connect(graph.input);
+  src.start(t);
+}
+
+function playSampleLayer(presetName,instId,a,t,vel,layer,layerIndex,graph) {
+  var kit = KIT_PRESETS[presetName] || KIT_PRESETS.rock;
+  var url = nextSampleUrl(presetName,instId,a,layerIndex,layer.urls);
+  var buffer = sampleBuffers[url];
+
+  if (!buffer) {
+    fallbackHit(instId,t,vel*layer.gain,graph);
+    return;
+  }
+
+  var src = audioCtx.createBufferSource();
+  var gain = audioCtx.createGain();
+  var instrumentRate = kit.rate[instId] || 1;
+  var pieceGain = kit.pieceGain[instId] || 1;
+  var sourceNode = src;
+  var lowFilter;
+  var shelf;
+
+  src.buffer = buffer;
+  src.playbackRate.value = instrumentRate * (0.997 + Math.random()*0.006);
+  gain.gain.value = vel * pieceGain * layer.gain * (0.985 + Math.random()*0.03);
+
+  if (layer.lowpass) {
+    lowFilter = audioCtx.createBiquadFilter();
+    lowFilter.type = 'lowpass';
+    lowFilter.frequency.value = layer.lowpass;
+    lowFilter.Q.value = 0.5;
+    sourceNode.connect(lowFilter);
+    sourceNode = lowFilter;
+  } else if (a === 'ghost' && instId !== 'snare') {
+    lowFilter = audioCtx.createBiquadFilter();
+    lowFilter.type = 'lowpass';
+
+    if (instId === 'kick') {
+      lowFilter.frequency.value = 5200;
+    } else if (instId === 'hihat' || instId === 'ride' || instId === 'hhpedal') {
+      lowFilter.frequency.value = 8800;
+    } else {
+      lowFilter.frequency.value = 7200;
+    }
+
+    lowFilter.Q.value = 0.45;
+    sourceNode.connect(lowFilter);
+    sourceNode = lowFilter;
+  }
+
+  if (layer.highShelf) {
+    shelf = audioCtx.createBiquadFilter();
+    shelf.type = 'highshelf';
+    shelf.frequency.value = 6500;
+    shelf.gain.value = layer.highShelf;
+    sourceNode.connect(shelf);
+    shelf.connect(gain);
+  } else {
+    sourceNode.connect(gain);
+  }
+
+  gain.connect(graph.input);
+  src.start(t);
+}
+
+
+function playHiHatPedalChickWithPreset(t,presetName,graph) {
+  var kit = KIT_PRESETS[presetName] || KIT_PRESETS.rock;
+  var samples = kit.samples;
+  var midUrls = samples.hhpedalChickMid;
+  var ohUrls = samples.hhpedalChickOH;
+  var roomUrls = samples.hhpedalChickRoom;
+  var rrKey = presetName + ':hhpedal:chickVirtuosityV2';
+  var pos = sampleRoundRobin[rrKey] || 0;
+  var index;
+  var midBuffer;
+  var ohBuffer;
+  var roomBuffer;
+  var pieceScale;
+
+  if (!midUrls || !midUrls.length ||
+      !ohUrls || !ohUrls.length ||
+      !roomUrls || !roomUrls.length) {
+    fallbackHit('hhpedal',t,0.86,graph);
+    return;
+  }
+
+  index = pos % Math.min(midUrls.length,ohUrls.length,roomUrls.length);
+  sampleRoundRobin[rrKey] = pos + 1;
+
+  midBuffer = sampleBuffers[midUrls[index]];
+  ohBuffer = sampleBuffers[ohUrls[index]];
+  roomBuffer = sampleBuffers[roomUrls[index]];
+
+  if (!midBuffer || !ohBuffer || !roomBuffer) {
+    fallbackHit('hhpedal',t,0.86,graph);
+    return;
+  }
+
+  /*
+   * Virtuosity Drums — Hi-Hat Pedal V2 (Médio/Natural)
+   * Blend aprovado no teste:
+   * Mid 0.58 * 0.88 = 0.5104
+   * OH  0.50 * 0.88 = 0.44
+   * Room 0.13 * 0.88 = 0.1144
+   *
+   * Worship usa exatamente a referência do teste.
+   * Rock acompanha o pieceGain já existente, ficando levemente mais presente.
+   */
+  pieceScale = (kit.pieceGain.hhpedal || 0.50) / 0.50;
+
+  playVirtuosityPedalLayer(
+    t,midBuffer,0.5104*pieceScale,190,15000,graph
+  );
+  playVirtuosityPedalLayer(
+    t,ohBuffer,0.44*pieceScale,260,15500,graph
+  );
+  playVirtuosityPedalLayer(
+    t,roomBuffer,0.1144*pieceScale,380,13000,graph
+  );
+}
+
+function playVirtuosityPedalLayer(t,buffer,level,hpFreq,lpFreq,graph) {
+  var src = audioCtx.createBufferSource();
+  var hp = audioCtx.createBiquadFilter();
+  var lp = audioCtx.createBiquadFilter();
+  var gain = audioCtx.createGain();
+
+  src.buffer = buffer;
+  src.playbackRate.value = 1;
+
+  hp.type = 'highpass';
+  hp.frequency.value = hpFreq;
+  hp.Q.value = 0.35;
+
+  lp.type = 'lowpass';
+  lp.frequency.value = lpFreq;
+  lp.Q.value = 0.25;
+
+  gain.gain.value = level * (0.985 + Math.random()*0.03);
+
+  src.connect(hp);
+  hp.connect(lp);
+  lp.connect(gain);
+  gain.connect(graph.input);
+
+  src.start(t);
+}
+
+
+function playCrashChokeLayer(presetName,t,layer,layerIndex,graph) {
+  var kit = KIT_PRESETS[presetName] || KIT_PRESETS.rock;
+  var url = nextSampleUrl(presetName,'crash','accent',layerIndex,layer.urls);
+  var buffer = sampleBuffers[url];
+  var src;
+  var gain;
+  var filter;
+  var instrumentRate;
+  var pieceGain;
+  var vel;
+  var initialGain;
+  var chokeAt;
+  var chokeEnd;
+
+  if (!buffer) {
+    fallbackHit('crash',t,0.84*layer.gain,graph);
+    return;
+  }
+
+  src = audioCtx.createBufferSource();
+  gain = audioCtx.createGain();
+  filter = audioCtx.createBiquadFilter();
+
+  instrumentRate = kit.rate.crash || 1;
+  pieceGain = kit.pieceGain.crash || 1;
+  vel = articulationVelocity(presetName,'crash','normal');
+  initialGain = vel * pieceGain * layer.gain * (0.985 + Math.random()*0.03);
+
+  chokeAt = t + 0.300;
+  chokeEnd = chokeAt + 0.095;
+
+  src.buffer = buffer;
+  src.playbackRate.value = instrumentRate * (0.997 + Math.random()*0.006);
+
+  gain.gain.setValueAtTime(initialGain,t);
+  gain.gain.setValueAtTime(initialGain,chokeAt);
+  gain.gain.exponentialRampToValueAtTime(0.0001,chokeEnd);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(14500,t);
+  filter.frequency.setValueAtTime(9000,chokeAt);
+  filter.frequency.exponentialRampToValueAtTime(850,chokeEnd);
+  filter.Q.value = 0.5;
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(graph.input);
+
+  src.start(t);
+
+  try {
+    src.stop(chokeEnd + 0.06);
+  } catch (e) {}
+}
+
+function playCrashChokeWithPreset(t,presetName,graph) {
+  var layers = presetSamplesFor(presetName,'crash','normal');
+  var i;
+
+  for (i=0; i<layers.length; i++) {
+    playCrashChokeLayer(
+      presetName,
+      t,
+      layers[i],
+      i,
+      graph
+    );
+  }
+}
+
+function playCrashSwellLayer(presetName,t,layer,layerIndex,graph) {
+  var kit = KIT_PRESETS[presetName] || KIT_PRESETS.rock;
+  var url = nextSampleUrl(presetName,'crash','swell',layerIndex,layer.urls);
+  var buffer = reversedSampleBuffer(url);
+  var src;
+  var gain;
+  var pieceGain;
+  var duration = 1.2;
+  var available;
+  var offset;
+  var startGain;
+  var endGain;
+
+  if (!buffer) {
+    fallbackHit('crash',t,0.35*layer.gain,graph);
+    return;
+  }
+
+  src = audioCtx.createBufferSource();
+  gain = audioCtx.createGain();
+  pieceGain = kit.pieceGain.crash || 1;
+
+  available = Math.min(duration,Math.max(0.08,buffer.duration-0.02));
+  offset = Math.max(0,buffer.duration-available);
+
+  startGain = Math.max(0.0001,layer.gain*pieceGain*0.06);
+  endGain = Math.max(0.0002,layer.gain*pieceGain*0.92);
+
+  src.buffer = buffer;
+
+  gain.gain.setValueAtTime(startGain,t);
+  gain.gain.exponentialRampToValueAtTime(endGain,t+available);
+
+  src.connect(gain);
+  gain.connect(graph.input);
+
+  src.start(t,offset,available);
+}
+
+function playCrashSwellWithPreset(t,presetName,graph) {
+  var layers = presetSamplesFor(presetName,'crash','normal');
+  var i;
+
+  for (i=0; i<layers.length; i++) {
+    playCrashSwellLayer(
+      presetName,
+      t,
+      layers[i],
+      i,
+      graph
+    );
+  }
+}
+
+function playHitWithPreset(instId,t,a,presetName,graph) {
+  var layers;
+  var vel;
+  var i;
+
+  if (instId === 'crash' && a === 'accent') {
+    playCrashChokeWithPreset(t,presetName,graph);
+    return;
+  }
+
+  if (instId === 'crash' && a === 'swell') {
+    playCrashSwellWithPreset(t,presetName,graph);
+    return;
+  }
+
+  if (instId === 'hhpedal' && a === 'chick') {
+    playHiHatPedalChickWithPreset(t,presetName,graph);
+    return;
+  }
+
+  layers = presetSamplesFor(presetName,instId,a);
+  vel = articulationVelocity(presetName,instId,a);
+
+  for (i=0; i<layers.length; i++) {
+    playSampleLayer(
+      presetName,
+      instId,
+      a,
+      t,
+      vel,
+      layers[i],
+      i,
+      graph
+    );
+  }
+}
+
+function playHit(instId,t,a) {
+  var preset = activeKitPreset();
+  var graph = getEditorAudioGraph();
+
+  playHitWithPreset(instId,t,a,preset,graph);
+}
+
+function playSound(instId,t,a) {
+  if (a === 'flam') {
+    if (instId === 'snare') {
+      playHit(instId,t,'flam');
+      playHit(instId,t+0.032,'flam');
+    } else {
+      playHit(instId,t,'normal');
+      playHit(instId,t+0.032,'normal');
+    }
+  } else {
+    playHit(instId,t,a);
+  }
+}
+
+function previewUrls(presetName) {
+  var hits = [
+    ['kick','normal'],
+    ['snare','normal'],
+    ['hihat','normal'],
+    ['tom1','normal'],
+    ['tom2','normal'],
+    ['floor1','normal'],
+    ['floor2','normal'],
+    ['crash','normal']
+  ];
+
+  var urls = {};
+  var i, list, j;
+
+  for (i=0; i<hits.length; i++) {
+    list = urlsNeededForHit(presetName,hits[i][0],hits[i][1]);
+
+    for (j=0; j<list.length; j++) {
+      urls[list[j]] = true;
+    }
+  }
+
+  return Object.keys(urls);
+}
+
+function testKitPreview(presetName) {
+  if (presetName !== 'rock' && presetName !== 'worship') {
+    presetName = 'rock';
+  }
+
+  ensureAudioContext()
+    .then(function () {
+      var urls = previewUrls(presetName);
+      var promises = [];
+      var i;
+
+      setSyncStatus('Carregando ' + kitLabel(presetName) + '...');
+
+      for (i=0; i<urls.length; i++) {
+        promises.push(loadSample(urls[i]));
+      }
+
+      return Promise.all(promises);
+    })
+    .then(function () {
+      var graph = buildKitAudioGraph(presetName);
+      var bpm = 92;
+      var eighth = (60/bpm)/2;
+      var start = audioCtx.currentTime + 0.08;
+      var bar, base, i;
+
+      for (bar=0; bar<2; bar++) {
+        base = bar*8;
+
+        for (i=0; i<8; i++) {
+          playHitWithPreset(
+            'hihat',
+            start+(base+i)*eighth,
+            i%2===0 ? 'normal' : 'ghost',
+            presetName,
+            graph
+          );
+        }
+
+        playHitWithPreset('kick',start+(base+0)*eighth,'normal',presetName,graph);
+        playHitWithPreset('kick',start+(base+3)*eighth,'normal',presetName,graph);
+        playHitWithPreset('kick',start+(base+5)*eighth,'normal',presetName,graph);
+
+        playHitWithPreset('snare',start+(base+2)*eighth,'normal',presetName,graph);
+        playHitWithPreset('snare',start+(base+6)*eighth,'accent',presetName,graph);
+      }
+
+      var fill = start + 14*eighth;
+      var sixteenth = eighth/2;
+
+      playHitWithPreset('tom1',fill,'normal',presetName,graph);
+      playHitWithPreset('tom2',fill+sixteenth,'normal',presetName,graph);
+      playHitWithPreset('floor1',fill+2*sixteenth,'normal',presetName,graph);
+      playHitWithPreset('floor2',fill+3*sixteenth,'accent',presetName,graph);
+
+      playHitWithPreset('crash',start+16*eighth,'normal',presetName,graph);
+      playHitWithPreset('kick',start+16*eighth,'accent',presetName,graph);
+
+      setSyncStatus('Teste: ' + kitLabel(presetName),'ok');
+    })
+    .catch(function (err) {
+      console.error(err);
+      setSyncStatus('Erro ao carregar kit','err');
+      window.alert('Não foi possível carregar o preset: ' + (err.message || err));
+    });
+}
+
+function setPlayingColumn(step) {
+  var old = all('.step.playing');
+  var cells = all('.step[data-step="' + step + '"]');
+  var i;
+
+  for (i=0; i<old.length; i++) old[i].classList.remove('playing');
+  for (i=0; i<cells.length; i++) cells[i].classList.add('playing');
+}
+
+function playbackTick() {
+  if (!playing) return;
+
+  var sec = (60 / Math.max(40,parseInt(bpmInput.value,10) || 100)) / stepsPerBeat();
+  var now = audioCtx.currentTime + 0.01;
+  var i, inst, a;
+
+  for (i=0; i<instruments.length; i++) {
+    inst = instruments[i];
+    if (!visibleInstruments[inst.id]) continue;
+    a = data[noteKey(inst.id,playStep)];
+    if (a) playSound(inst.id,now,a);
+  }
+
+  setPlayingColumn(playStep);
+  playStep = (playStep+1) % totalSteps();
+  playTimer = window.setTimeout(playbackTick,sec*1000);
+}
+
+function startPlayback() {
+  stopPlayback();
+  playBtn.disabled = true;
+
+  if (!Object.keys(data).length) {
+    $('#status').textContent = 'A grade est\u00e1 vazia.';
+    playBtn.disabled = false;
+    return;
+  }
+
+  ensureAudioContext()
+    .then(preloadRequired)
+    .then(function () {
+      playing = true;
+      playStep = 0;
+      $('#status').textContent = (editorReadOnly ? 'Reproduzindo para estudo' : 'Reproduzindo padrão') + ' — ' + kitLabel(activeKitPreset()) + '.';
+      playbackTick();
+    })
+    .catch(function (err) {
+      console.error(err);
+      $('#status').textContent = 'Falha ao carregar algum sample. Usando o fallback quando poss\u00edvel.';
+      playing = true;
+      playStep = 0;
+      playbackTick();
+    })
+    .then(function () {
+      playBtn.disabled = false;
+    });
+}
+
+function stopPlayback() {
+  var cells, i;
+  playing = false;
+
+  if (playTimer) {
+    window.clearTimeout(playTimer);
+    playTimer = null;
+  }
+
+  cells = all('.step.playing');
+  for (i=0; i<cells.length; i++) cells[i].classList.remove('playing');
+}
+
+$('#play').onclick = startPlayback;
+$('#stop').onclick = stopPlayback;
+
+setSyncStatus('JavaScript iniciado...');
+serverLoad();
+
+})();
+
+</script>
+</body>
+</html>
