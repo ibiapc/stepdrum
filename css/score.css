@@ -2014,3 +2014,138 @@ background:rgba(0,0,0,.78);
   bottom: calc(78px + env(safe-area-inset-bottom));
   right: 14px;
 }
+
+/* =========================================================
+   DRUMSUITE v2.2 — GEOMETRIA RETA & TIPOGRAFIA TUNINGNOW
+   Poucos cantos arredondados (6px / 4px / 3px), fonte mono
+   em controles/métricas e cores calibradas na grade.
+   ========================================================= */
+#view-score {
+  --ds-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+  --ds-font-mono: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --r-card: 6px;
+  --r-ctrl: 4px;
+  --r-cell: 3px;
+}
+
+#view-score body, #view-score {
+  font-family: var(--ds-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#view-score .topbar {
+  border-bottom: 1px solid #27272a;
+  padding-bottom: 10px;
+}
+
+#view-score .brand h1 {
+  font-family: var(--ds-font-sans);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+#view-score .brand .sub, #view-score .meta, #view-score .badge, #view-score .counterBadge, #view-score .syncBadge, #view-score .headCell, #view-score .legend span, #view-score .status, #view-score .sourceNote, #view-score .songKitInline {
+  font-family: var(--ds-font-mono);
+  letter-spacing: 0.04em;
+}
+
+#view-score .badge, #view-score .counterBadge, #view-score .syncBadge {
+  border-radius: var(--r-ctrl);
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+#view-score button, #view-score input, #view-score select, #view-score label.inline {
+  border-radius: var(--r-ctrl);
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+#view-score button.primary, #view-score .tab.active {
+  background: #fafafa;
+  color: #09090b;
+  border-color: #fafafa;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#view-score .card, #view-score .modalBox, #view-score .modeCard, #view-score .songCard, #view-score .section, #view-score .timelineItem, #view-score .notice, #view-score .pieceItem, #view-score .empty {
+  border-radius: var(--r-card);
+  border-color: #27272a;
+}
+
+#view-score .patternRow, #view-score .patternIcon, #view-score .orderNum {
+  border-radius: var(--r-ctrl);
+}
+
+#view-score .songTitle, #view-score .editorTitle, #view-score .patternName {
+  font-family: var(--ds-font-sans);
+  letter-spacing: -0.02em;
+}
+
+/* Grade reta estilo hardware */
+#view-score .inst, #view-score .headCell, #view-score .headCell.instHead {
+  border-radius: var(--r-cell);
+}
+
+#view-score .headCell {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+#view-score .step::before {
+  border-radius: var(--r-cell);
+  background: #09090b;
+  border-color: #1f1f23;
+}
+
+#view-score .step.beat::before {
+  background: #121216;
+  border-color: #27272a;
+}
+
+#view-score .step.measureStart::before {
+  box-shadow: inset 2px 0 0 rgba(250, 250, 250, 0.35);
+}
+
+#view-score .step.active::before {
+  border-radius: var(--r-cell);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 12px rgba(var(--inst-rgb), 0.18);
+}
+
+#view-score .step.active .mark {
+  font-family: var(--ds-font-mono);
+  color: #09090b;
+}
+
+#view-score .step[data-art=ghost].active::before {
+  background: rgba(var(--inst-rgb), 0.34);
+  border: 1px solid rgba(var(--inst-rgb), 0.72);
+  opacity: 1;
+  box-shadow: none;
+}
+
+#view-score .step[data-art=ghost].active .mark {
+  color: #fafafa;
+}
+
+#view-score .step[data-inst=snare][data-art=accent].active::before {
+  background: rgba(var(--inst-rgb), 0.12);
+  border: 2px solid rgb(var(--inst-rgb));
+}
+
+#view-score .step.playing::after {
+  border-radius: calc(var(--r-cell) + 1px);
+  border: 2px solid #fafafa;
+  box-shadow: 0 0 12px rgba(250, 250, 250, 0.28);
+}
+
+#view-score .legend span {
+  border-radius: var(--r-cell);
+  font-size: 10px;
+  text-transform: uppercase;
+}

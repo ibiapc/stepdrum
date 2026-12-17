@@ -1,8 +1,14 @@
-/* DrumSuite v2.0 — App Shell & Navegação SPA */
+/* DrumSuite v2.1 — Navegação em abas estilo Chrome */
 (function () {
   var TAB_KEY = 'DRUMSUITE_LAST_TAB';
   var cfg = window.DRUM_SUITE_CONFIG || {};
   var OVERRIDE_KEY = (window.DRUM_SUITE_API && window.DRUM_SUITE_API.overrideKey) || 'DRUMSCORE_API_URL_OVERRIDE';
+
+  var TAB_META = {
+    tuner: { label: 'TuningNow', sub: 'Afinador' },
+    score: { label: 'DrumScore', sub: 'Grade & Músicas' },
+    settings: { label: 'Ajustes', sub: 'Sistema' }
+  };
 
   var views = {
     tuner: document.getElementById('view-tuner'),
@@ -10,7 +16,16 @@
     settings: document.getElementById('view-settings')
   };
 
-  var navBtns = document.querySelectorAll('.bottom-nav .nav-item');
+  var switcher = document.getElementById('tabSwitcher');
+  var openSwitcherBtn = document.getElementById('openSwitcherBtn');
+  var closeSwitcherBtn = document.getElementById('closeSwitcherBtn');
+  var currentPill = document.getElementById('currentTabPill');
+  var currentLabel = document.getElementById('currentTabLabel');
+  var currentSub = document.getElementById('currentTabSub');
+  var settingsNavBtn = document.getElementById('settingsNavBtn');
+  var switcherSettingsBtn = document.getElementById('switcherSettingsBtn');
+
+  var chromeTabs = document.querySelectorAll('[data-tab-target]');
   var versionBadge = document.getElementById('settingsVersionBadge');
   var globalVer = document.getElementById('globalVer');
   var apiUrlInput = document.getElementById('apiUrlInput');
@@ -31,6 +46,14 @@
     apiStatus.className = 'api-status' + (cls ? ' ' + cls : '');
   }
 
+  function openSwitcher() {
+    if (switcher) switcher.classList.add('open');
+  }
+
+  function closeSwitcher() {
+    if (switcher) switcher.classList.remove('open');
+  }
+
   function switchTab(tab) {
     if (!views[tab]) tab = 'tuner';
 
@@ -38,16 +61,21 @@
       views[k].classList.toggle('active', k === tab);
     });
 
-    navBtns.forEach(function (btn) {
-      var isActive = btn.getAttribute('data-tab') === tab;
-      btn.classList.toggle('active', isActive);
-      btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+    chromeTabs.forEach(function (el) {
+      el.classList.toggle('active', el.getAttribute('data-tab-target') === tab);
     });
 
-    try {
-      localStorage.setItem(TAB_KEY, tab);
-    } catch (e) {}
+    if (settingsNavBtn) {
+      settingsNavBtn.classList.toggle('active', tab === 'settings');
+    }
 
+    var meta = TAB_META[tab] || TAB_META.tuner;
+    if (currentLabel) currentLabel.textContent = meta.label;
+    if (currentSub) currentSub.textContent = meta.sub;
+
+    closeSwitcher();
+
+    try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
     if (location.hash !== '#' + tab) {
       history.replaceState(null, '', '#' + tab);
     }
@@ -59,10 +87,22 @@
     window.scrollTo(0, 0);
   }
 
-  navBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      switchTab(btn.getAttribute('data-tab'));
+  chromeTabs.forEach(function (el) {
+    el.addEventListener('click', function () {
+      switchTab(el.getAttribute('data-tab-target'));
     });
+  });
+
+  if (openSwitcherBtn) openSwitcherBtn.addEventListener('click', openSwitcher);
+  if (currentPill) currentPill.addEventListener('click', openSwitcher);
+  if (closeSwitcherBtn) closeSwitcherBtn.addEventListener('click', closeSwitcher);
+  if (settingsNavBtn) settingsNavBtn.addEventListener('click', function () { switchTab('settings'); });
+  if (switcherSettingsBtn) switcherSettingsBtn.addEventListener('click', function () { switchTab('settings'); });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && switcher && switcher.classList.contains('open')) {
+      closeSwitcher();
+    }
   });
 
   if (btnSaveApi) {
@@ -134,7 +174,6 @@
     });
   }
 
-  // Aba inicial
   var initial = (location.hash || '').replace('#', '');
   if (!views[initial]) {
     try { initial = localStorage.getItem(TAB_KEY) || ''; } catch (e) { initial = ''; }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drumsuite-v2.0.0';
+const CACHE_NAME = 'drumsuite-v2.2.0';
 
 const CORE_ASSETS = [
   './',
@@ -47,8 +47,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
-  // Não intercepta API do Apps Script nem bibliotecas externas de áudio
   if (!event.request.url.startsWith(self.location.origin)) return;
 
   const isDynamic =
