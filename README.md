@@ -1,44 +1,51 @@
-# DrumSuite
+# DrumSuite v2.0
 
-Suíte web/PWA unificada para bateristas, pronta para publicação no **GitHub Pages**, reunindo:
-
-- **TuningNow (`tuner/index.html`):** afinador acústico RTA por frequência (Hz), 100% offline no navegador, com gerenciamento de kits em `localStorage`.
-- **DrumScore (`score/index.html`):** casca integrada que carrega o app de montagem e estudo de músicas/padrões (V14.5) hospedado no Google Apps Script.
+Aplicativo PWA unificado (**sem iframe**, navegação nativa por barra inferior) reunindo **TuningNow** e **DrumScore** no mesmo DOM, com visual monocromático (`#09090b` / zinc) e grade de peças colorida calibrada.
 
 ## Estrutura do repositório
 
 ```text
 .
-├── .nojekyll               # Garante que o GitHub Pages sirva tudo sem processamento
+├── .nojekyll
 ├── README.md
-├── config.js               # URL /exec do DrumScore, versão (badge) e aba inicial
-├── index.html              # Shell unificado com barra superior (Afinador | DrumScore)
-├── manifest.json           # Manifest do PWA unificado (com atalhos diretos)
-├── sw.js                   # Service Worker unificado (cache offline do shell e TuningNow)
+├── config.js               # URL /exec da API do Apps Script e versão (v2.0)
+├── index.html              # SPA única (Afinador + DrumScore + Ajustes)
+├── manifest.json           # PWA unificado com atalhos diretos
+├── sw.js                   # Service Worker único (offline para shell e TuningNow)
 ├── assets/
 │   ├── icon-192.png
 │   ├── icon-512.png
 │   └── icon-maskable-512.png
-├── tuner/
-│   └── index.html          # TuningNow (isolado, intacto)
-├── score/
-│   └── index.html          # Wrapper do DrumScore (lê config.js ou override local)
-└── apps-script/            # Backup de referência do backend/frontend no Google
-    ├── Código.gs           # Cópia idêntica ao script em produção (V13)
-    └── Index.html          # Frontend V14.5 — Chick Virtuosity
+├── css/
+│   ├── shell.css           # Design system global e barra inferior
+│   ├── tuner.css           # Estilos escopados do TuningNow (#view-tuner)
+│   └── score.css           # Estilos escopados do DrumScore (#view-score)
+├── js/
+│   ├── gas-bridge.js       # Ponte transparente google.script.run -> fetch() JSON
+│   ├── app.js              # Roteador SPA e tela de Ajustes
+│   ├── tuner.js            # Lógica do TuningNow
+│   └── score.js            # Lógica do DrumScore V14.5 (ES5 preservado)
+└── apps-script/
+    ├── Código.gs           # Backend atualizado com API JSON (doGet ?action= + doPost)
+    └── Index.html          # Fallback legado caso o link /exec seja aberto direto
 ```
 
-## Como publicar no GitHub Pages
+## Passo 1 — Atualizar o Google Apps Script (obrigatório para v2.0)
 
-1. Crie um repositório no GitHub (por exemplo, `drum-suite`) e envie o conteúdo desta pasta na raiz do repositório.
-2. No GitHub, vá em **Settings → Pages**.
-3. Em **Build and deployment**, selecione **Deploy from a branch**, escolha a branch `main` e a pasta `/ (root)`.
-4. Salve e aguarde a URL `https://<seu-usuario>.github.io/<nome-do-repo>/`.
-5. No celular (Chrome / Samsung Internet), abra o endereço e toque em **Instalar app**.
+Para o DrumScore funcionar **sem iframe** direto do GitHub Pages:
 
-## Manutenção rápida
+1. Abra seu projeto do DrumScore no Google Apps Script.
+2. Substitua o conteúdo de `Código.gs` pelo arquivo `apps-script/Código.gs` deste pacote.
+3. Salve (**Ctrl + S**).
+4. Clique em **Implantar → Gerenciar implantações → editar (ícone de lápis)**.
+5. Em **Versão**, selecione **Nova versão** e clique em **Implantar**.
+   - Isso mantém exatamente a mesma URL `/exec` já configurada em `config.js`.
+   - Em *Quem pode acessar*, mantenha **Qualquer pessoa** (como já está no app).
 
-- **Atualizar o afinador:** substitua apenas `tuner/index.html`.
-- **Trocar a URL `/exec` do DrumScore:** edite `drumScoreUrl` em `config.js` (ou clique na engrenagem no app para testar uma URL diferente só no seu aparelho).
-- **Forçar atualização de cache no celular:** incremente `CACHE_NAME` em `sw.js` e `version` em `config.js`.
-- **Pasta `apps-script/`:** funciona como backup versionado do código publicado no Google Apps Script — ela não é carregada diretamente pelo GitHub Pages.
+## Passo 2 — Publicar no GitHub Pages
+
+1. Envie todo o conteúdo desta pasta para a raiz do seu repositório no GitHub.
+2. Vá em **Settings → Pages**.
+3. Em **Build and deployment**, selecione **Deploy from a branch**, branch `main`, pasta `/ (root)` e clique em **Save**.
+4. Abra o link do GitHub Pages no celular e toque em **Instalar aplicativo**.
+5. Vá na aba **Ajustes → Testar conexão** para confirmar que a API v2.0 respondeu `Conectado`.

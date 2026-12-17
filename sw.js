@@ -1,11 +1,16 @@
-const CACHE_NAME = 'drumsuite-v1.1.0';
+const CACHE_NAME = 'drumsuite-v2.0.0';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './config.js',
-  './tuner/index.html',
-  './score/index.html'
+  './css/shell.css',
+  './css/tuner.css',
+  './css/score.css',
+  './js/gas-bridge.js',
+  './js/app.js',
+  './js/tuner.js',
+  './js/score.js'
 ];
 
 const OPTIONAL_ASSETS = [
@@ -43,7 +48,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // Não intercepta Google Apps Script nem bibliotecas externas de áudio
+  // Não intercepta API do Apps Script nem bibliotecas externas de áudio
   if (!event.request.url.startsWith(self.location.origin)) return;
 
   const isDynamic =

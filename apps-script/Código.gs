@@ -180,12 +180,56 @@ function writeData_(data) {
 // WEB APP
 // =====================================================
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.action) {
+    return handleApiRequest_(e.parameter.action, []);
+  }
   return HtmlService
     .createHtmlOutputFromFile('Index')
     .setTitle('DrumScore')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function doPost(e) {
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var payload = JSON.parse(raw);
+    var action = payload.action || '';
+    var args = Array.isArray(payload.args) ? payload.args : [];
+    return handleApiRequest_(action, args);
+  } catch (error) {
+    return jsonOutput_({
+      success: false,
+      error: error && error.message ? error.message : String(error)
+    });
+  }
+}
+
+function handleApiRequest_(action, args) {
+  var result;
+  if (action === 'apiGetData') {
+    result = apiGetData();
+  } else if (action === 'apiAdminLogin') {
+    result = apiAdminLogin(args[0]);
+  } else if (action === 'apiCheckAdminSession') {
+    result = apiCheckAdminSession(args[0]);
+  } else if (action === 'apiAdminLogout') {
+    result = apiAdminLogout(args[0]);
+  } else if (action === 'apiSaveDataAdmin') {
+    result = apiSaveDataAdmin(args[0], args[1]);
+  } else if (action === 'apiPing') {
+    result = { success: true, version: 'DrumSuite API v2.0' };
+  } else {
+    result = { success: false, error: 'Ação não permitida: ' + action };
+  }
+  return jsonOutput_(result);
+}
+
+function jsonOutput_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 

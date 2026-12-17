@@ -1,7 +1,7 @@
 {
   "name": "DrumSuite — TuningNow & DrumScore",
   "short_name": "DrumSuite",
-  "description": "Suíte unificada para bateristas: afinador acústico por frequência (TuningNow) e montagem/estudo de músicas e padrões (DrumScore).",
+  "description": "Aplicativo unificado para bateristas: afinador acústico por frequência (TuningNow) e montagem/estudo de músicas e padrões (DrumScore).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

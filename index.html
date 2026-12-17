@@ -12,496 +12,463 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-  <script src="./config.js"></script>
-  <style>
-    :root {
-      --bg: #09090b;
-      --surface: #111114;
-      --surface-elevated: #18181c;
-      --border: #27272a;
-      --border-strong: #3f3f46;
-      --text: #fafafa;
-      --text-muted: #a1a1aa;
-      --text-dim: #71717a;
-      --nav-h: 52px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      overflow: hidden;
-    }
-
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100dvh;
-      background: var(--bg);
-    }
-
-    .topbar {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: 10px;
-      min-height: calc(var(--nav-h) + env(safe-area-inset-top));
-      padding: env(safe-area-inset-top) 12px 0;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      z-index: 20;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .brand img {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      display: block;
-      border: 1px solid var(--border);
-    }
-
-    .brand-name {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .version-badge {
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--text-dim);
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      padding: 1px 6px;
-      border-radius: 999px;
-      line-height: 1.4;
-      white-space: nowrap;
-    }
-
-    .tabs {
-      justify-self: center;
-      display: inline-flex;
-      align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .tab-btn {
-      border: 0;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease;
-      white-space: nowrap;
-      line-height: 1;
-    }
-
-    .tab-btn[aria-selected="true"] {
-      background: #fafafa;
-      color: #09090b;
-    }
-
-    .tab-btn:not([aria-selected="true"]):hover {
-      color: var(--text);
-    }
-
-    .actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .icon-btn:hover {
-      background: var(--surface-elevated);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .icon-btn[hidden] {
-      display: none;
-    }
-
-    .stage {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      min-height: 0;
-      background: var(--bg);
-    }
-
-    .view-frame {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: var(--bg);
-      opacity: 0;
-      pointer-events: none;
-      visibility: hidden;
-    }
-
-    .view-frame.active {
-      opacity: 1;
-      pointer-events: auto;
-      visibility: visible;
-    }
-
-    /* Modal de configuração */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-backdrop[hidden] {
-      display: none;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .modal h2 {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .modal p {
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text-muted);
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .field input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-    }
-
-    .field input:focus {
-      border-color: #fafafa;
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .btn {
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-elevated);
-      color: var(--text);
-    }
-
-    .btn-primary {
-      background: #fafafa;
-      border-color: #fafafa;
-      color: #09090b;
-    }
-
-    .btn-ghost {
-      margin-right: auto;
-      background: transparent;
-      border-color: transparent;
-      color: var(--text-muted);
-      padding-left: 4px;
-    }
-
-    .msg {
-      font-size: 12px;
-      color: #f87171;
-      min-height: 16px;
-    }
-
-    @media (max-width: 460px) {
-      .brand-name {
-        display: none;
-      }
-      .topbar {
-        gap: 6px;
-        padding-left: 10px;
-        padding-right: 8px;
-      }
-      .tab-btn {
-        padding: 6px 12px;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="./css/shell.css" />
+  <link rel="stylesheet" href="./css/tuner.css" />
+  <link rel="stylesheet" href="./css/score.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
+  <span class="global-ver" id="globalVer">v2.0</span>
+
+  <!-- ===== VIEW 1: TUNINGNOW (100% nativo e offline) ===== -->
+  <section id="view-tuner" class="spa-view active" aria-label="Afinador TuningNow">
+    <main class="app">
+    <!-- Top Header -->
+    <header class="header">
       <div class="brand">
-        <img src="./assets/icon-192.png" alt="DrumSuite" />
-        <span class="brand-name">DrumSuite</span>
-        <span class="version-badge" id="versionBadge">v1.0</span>
+        <span class="brand-dot" id="statusDot"></span>
+        <span class="brand-title">TuningNow</span>
       </div>
-
-      <nav class="tabs" role="tablist" aria-label="Ferramentas">
-        <button class="tab-btn" id="tabTuner" role="tab" aria-selected="true" data-tab="tuner" type="button">Afinador</button>
-        <button class="tab-btn" id="tabScore" role="tab" aria-selected="false" data-tab="score" type="button">DrumScore</button>
-      </nav>
-
-      <div class="actions">
-        <button class="icon-btn" id="reloadBtn" type="button" title="Recarregar DrumScore" aria-label="Recarregar DrumScore" hidden>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-            <polyline points="21 3 21 9 15 9" />
-          </svg>
-        </button>
-        <button class="icon-btn" id="settingsBtn" type="button" title="Configurações" aria-label="Configurações">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
-        </button>
-      </div>
+      <button class="btn-mic" id="btnMic" type="button">
+        <span id="btnMicText">Ativar Mic</span>
+      </button>
     </header>
 
-    <main class="stage">
-      <iframe
-        id="tunerFrame"
-        class="view-frame active"
-        title="TuningNow — Afinador de Bateria"
-        src="./tuner/index.html"
-        allow="microphone; wake-lock; autoplay"
-      ></iframe>
+    <!-- Mode Switch: Livre vs Preset -->
+    <nav class="mode-switch" aria-label="Modo de Operação">
+      <button class="mode-btn" data-mode="livre" id="btnModeLivre" type="button">Livre</button>
+      <button class="mode-btn active" data-mode="preset" id="btnModePreset" type="button">Preset</button>
+    </nav>
 
-      <iframe
-        id="scoreFrame"
-        class="view-frame"
-        title="DrumScore"
-        allow="autoplay; fullscreen; clipboard-read; clipboard-write"
-        referrerpolicy="no-referrer-when-downgrade"
-      ></iframe>
-    </main>
-  </div>
-
-  <div class="modal-backdrop" id="settingsModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <h2 id="modalTitle">Configurações do DrumScore</h2>
-      <p>A URL padrão já vem carregada do <code>config.js</code>. Use este campo apenas se precisar testar ou apontar para outra implantação <code>/exec</code> neste aparelho.</p>
-      <div class="field">
-        <label for="scoreUrlInput">URL do Web App (/exec)</label>
-        <input id="scoreUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+    <!-- PRESET MODE PANEL: Kit & Drums Manager -->
+    <section class="card preset-panel" id="presetPanel" aria-label="Gerenciador de Kits e Tambores">
+      <!-- Kit Bar -->
+      <div class="kit-bar">
+        <select class="kit-select" id="kitSelect" aria-label="Selecionar Kit"></select>
+        <button class="icon-pill-btn primary-outline" id="btnNewKit" type="button">+ Kit</button>
+        <button class="icon-pill-btn" id="btnEditKit" type="button" title="Editar kit e tambores">Editar Kit</button>
       </div>
-      <div class="msg" id="modalMsg"></div>
+
+      <!-- Drums Strip -->
+      <div class="drums-strip" id="drumsStrip"></div>
+
+      <!-- Empty Kit Fallback -->
+      <div class="empty-kit-box hidden" id="emptyKitBox">
+        <span>Este kit ainda não possui tambores cadastrados.</span>
+        <button class="btn-primary" id="btnAddFirstDrum" type="button">+ Configurar Tambores no Kit</button>
+      </div>
+
+      <!-- Active Drum Specs & Head Selector -->
+      <div id="activeDrumControls">
+        <div class="drum-detail-row" style="margin-bottom: 8px;">
+          <span class="drum-specs-badge" id="activeDrumBadge">Tom 10" · 6 Lugs</span>
+          <div class="drum-actions">
+            <button class="mini-link-btn" id="btnQuickEditKit" type="button">Ajustar Células</button>
+          </div>
+        </div>
+
+        <div class="head-row" id="headTabs">
+          <button class="head-btn active" data-head="batter" type="button">
+            <span>Top · Batedeira</span>
+            <span class="head-hz-hint" id="batterHintHz">175.0 Hz (F3)</span>
+          </button>
+          <button class="head-btn" data-head="resonant" type="button">
+            <span>Bot · Resposta</span>
+            <span class="head-hz-hint" id="resonantHintHz">196.0 Hz (G3)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HERO READOUT CARD (Centralized readout, no lug ring: Captured Hz highlighted + Target Hz smaller below) -->
+    <section class="card hero-card" id="heroCard" aria-live="polite">
+      <div class="status-pill" id="statusPill">Microfone Desativado</div>
+
+      <!-- Primary Highlighted Captured Frequency -->
+      <div class="captured-wrapper">
+        <span class="captured-freq idle" id="capturedFreq">---.-</span>
+        <span class="captured-unit">Hz</span>
+      </div>
+
+      <!-- Smaller Target Frequency Directly Below -->
+      <div class="target-subline" id="targetSubline">
+        <button class="step-btn" id="btnTargetDown" type="button" title="Diminuir alvo">−</button>
+        <span class="target-label">
+          <span id="targetPrefixLabel">Alvo Top:</span>
+          <button class="target-value-btn" id="btnTargetEdit" type="button" title="Clique para definir frequência alvo">
+            <span id="targetFreqDisplay">175.0</span> Hz (<span id="targetNoteDisplay">F3</span>)
+          </button>
+        </span>
+        <button class="step-btn" id="btnTargetUp" type="button" title="Aumentar alvo">+</button>
+        <button class="livre-ref-toggle hidden" id="btnLivreRefMode" type="button" title="Alternar entre nota cromática automática e alvo fixo">Auto Nota</button>
+      </div>
+
+      <div class="note-meta" id="noteMeta">Toque em "Ativar Mic" e golpeie a pele</div>
+
+      <!-- Linear Deviation Meter -->
+      <div class="meter-container">
+        <div class="meter-track">
+          <div class="meter-center-zone" id="meterCenterZone"></div>
+          <div class="meter-needle" id="meterNeedle"></div>
+        </div>
+        <div class="meter-labels">
+          <span id="meterMinLabel">-15 Hz</span>
+          <span id="meterCenterLabel">ALVO</span>
+          <span id="meterMaxLabel">+15 Hz</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real-Time Spectrum Analyzer -->
+    <section class="card">
+      <div class="rta-header">
+        <span class="section-title">Espectro RTA</span>
+        <span class="rta-peak-info" id="rtaPeakInfo">Pico: -- Hz</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="rtaCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Dynamic Filters & Audio Hardware -->
+    <section class="card controls-grid">
+      <div class="filter-header-row">
+        <span class="section-title">Filtro Dinâmico de Frequência</span>
+        <button class="auto-filter-pill active" id="btnAutoFilter" type="button" title="Ajusta o filtro automaticamente conforme o tipo de tambor selecionado">Auto por Tambor: ON</button>
+      </div>
+      <div class="filter-row" id="filterRow">
+        <button class="chip-btn" data-filter="low" type="button">Graves</button>
+        <button class="chip-btn active" data-filter="standard" type="button">Padrão</button>
+        <button class="chip-btn" data-filter="high" type="button">Agudos</button>
+        <button class="chip-btn" data-filter="full" type="button">Livre</button>
+      </div>
+
+      <div class="toggles-row">
+        <button class="toggle-btn" id="btnFineMode" type="button">Ajuste Fino (±0.5 Hz)</button>
+        <button class="toggle-btn active" id="btnHoldMode" type="button">Congelar Golpe</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-header">
+          <span>Sensibilidade (Gate)</span>
+          <span id="gateValueLabel">-42 dB</span>
+        </div>
+        <input type="range" id="gateSlider" min="-70" max="-15" step="1" value="-42" />
+      </div>
+
+      <div class="mic-select-row">
+        <select id="micSelect" aria-label="Selecionar microfone">
+          <option value="">Microfone Padrão</option>
+        </select>
+        <button class="action-btn" id="btnCalibrate" type="button">Calibrar Ruído</button>
+        <button class="action-btn" id="btnResetAll" type="button" title="Restaurar kits de fábrica">Reset</button>
+      </div>
+    </section>
+
+    <div class="footer-note">TuningNow · Afinador de Bateria (Livre, Preset &amp; Kits)</div>
+  </main>
+
+  <!-- MODAL: + Kit / Editar Kit with 2-Level Drum Cells -->
+  <div class="modal-backdrop hidden" id="kitModal" role="dialog" aria-modal="true" aria-labelledby="kitModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="kitModalTitle">Novo Kit</h2>
+        <div class="modal-header-tools">
+          <button class="modal-tool-btn hidden" id="btnDuplicateKitInModal" type="button" title="Criar cópia deste kit">Duplicar Kit</button>
+          <button class="modal-close" id="btnCloseKitModal" type="button">×</button>
+        </div>
+      </div>
+
+      <div class="modal-scroll-body">
+        <div class="form-group">
+          <label class="form-label" for="kitNameInput">Nome do Kit</label>
+          <input class="form-input" id="kitNameInput" type="text" placeholder="Ex: Kit Principal, Odery, Estúdio..." maxlength="40" />
+        </div>
+
+        <div class="quick-add-bar">
+          <span class="form-label">Tambores do Kit (<span id="cellsCountBadge">0</span>)</span>
+          <div class="quick-add-pills">
+            <button class="quick-type-btn" data-add-type="Caixa" type="button">+ Caixa</button>
+            <button class="quick-type-btn" data-add-type="Tom" type="button">+ Tom</button>
+            <button class="quick-type-btn" data-add-type="Surdo" type="button">+ Surdo</button>
+            <button class="quick-type-btn" data-add-type="Bumbo" type="button">+ Bumbo</button>
+          </div>
+        </div>
+
+        <!-- 2-Level Cells Container -->
+        <div class="cells-container" id="kitDrumsCellsList"></div>
+
+        <button class="add-cell-full-btn" id="btnAddGenericCell" type="button">+ Adicionar Célula de Tambor</button>
+      </div>
+
       <div class="modal-actions">
-        <button class="btn btn-ghost" id="resetUrlBtn" type="button">Usar padrão</button>
-        <button class="btn" id="cancelModalBtn" type="button">Cancelar</button>
-        <button class="btn btn-primary" id="saveUrlBtn" type="button">Salvar</button>
+        <button class="btn-secondary hidden" id="btnDeleteKitInModal" type="button">Excluir Kit</button>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button class="btn-secondary" id="btnCancelKitModal" type="button">Cancelar</button>
+          <button class="btn-primary" id="btnSaveKitModal" type="button">Salvar Kit</button>
+        </div>
       </div>
     </div>
   </div>
+  </section>
 
-  <script>
-    (function () {
-      var OVERRIDE_KEY = 'DRUMSCORE_PWA_WEBAPP_URL';
-      var TAB_KEY = 'DRUMSUITE_LAST_TAB';
+  <!-- ===== VIEW 2: DRUMSCORE (100% nativo, sem iframe) ===== -->
+  <section id="view-score" class="spa-view" aria-label="DrumScore">
+    <div class="appShell">
+<section id="adminLibraryView" class="hidden">
+    <div class="topbar">
+      <div class="brand"><h1>Administrador</h1><div class="sub">Minhas músicas</div></div>
+      <div class="actions"><button class="exitAdminBtn">Sair do administrador</button><button id="newSongBtn" class="primary">+ Nova música</button></div>
+    </div>
+    <div class="card"><div class="cardBody"><div id="adminSongs" class="libraryGrid"></div></div></div>
+  </section>
 
-      var cfg = window.DRUM_SUITE_CONFIG || {};
-      var versionBadge = document.getElementById('versionBadge');
-      var tabTuner = document.getElementById('tabTuner');
-      var tabScore = document.getElementById('tabScore');
-      var tunerFrame = document.getElementById('tunerFrame');
-      var scoreFrame = document.getElementById('scoreFrame');
-      var reloadBtn = document.getElementById('reloadBtn');
-      var settingsBtn = document.getElementById('settingsBtn');
-      var settingsModal = document.getElementById('settingsModal');
-      var scoreUrlInput = document.getElementById('scoreUrlInput');
-      var modalMsg = document.getElementById('modalMsg');
-      var resetUrlBtn = document.getElementById('resetUrlBtn');
-      var cancelModalBtn = document.getElementById('cancelModalBtn');
-      var saveUrlBtn = document.getElementById('saveUrlBtn');
+  <section id="adminSongView" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <button id="adminBackLibrary">← Músicas</button>
+        <div class="songHeadingRow">
+          <h1 id="adminSongTitle"></h1>
+          <div id="adminSongMeta" class="sub"></div>
+          <label class="songKitInline">Kit
+            <select id="adminSongKitPreset" aria-label="Preset do kit desta música">
+              <option value="rock">Rock</option>
+              <option value="worship">Worship</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="actions"><button id="editSongBtn">Editar música</button><button id="deleteSongBtn" class="danger">Excluir música</button><button class="exitAdminBtn">Sair do administrador</button></div>
+    </div>
+    <div class="tabs"><button class="tab active" data-admin-tab="parts">Partes e padrões</button><button class="tab" data-admin-tab="structure">Estrutura da música</button></div>
+    <div id="adminPartsTab">
+      <div class="card"><div class="cardHead"><strong>Partes da música</strong><button id="newSectionBtn" class="primary">+ Nova parte</button></div><div class="cardBody"><div id="adminSections"></div></div></div>
+    </div>
+    <div id="adminStructureTab" class="hidden">
+      <div class="card"><div class="cardHead"><div><strong>Estrutura da música</strong><div class="meta">Monte a ordem real usando os padrões já criados.</div></div><button id="addStageBtn" class="primary">+ Adicionar etapa</button></div><div class="cardBody"><div id="adminTimeline" class="timeline"></div></div></div>
+    </div>
+  </section>
 
-      var scoreLoaded = false;
+  <section id="studentLibraryView" class="hidden">
+    <div class="topbar">
+      <div class="brand"><h1>DrumScore</h1><div class="sub">Repertório disponível</div></div>
+      <button class="adminAccessBtn">Administrador</button>
+    </div>
+    <div class="notice">O conteúdo abaixo foi preparado pelo professor. Você pode ouvir e alterar o BPM de estudo, mas não editar as notas.</div>
+    <div class="card"><div class="cardBody"><div id="studentSongs" class="libraryGrid"></div></div></div>
+  </section>
 
-      if (cfg.version) {
-        versionBadge.textContent = cfg.version;
-      }
+  <section id="studentSongView" class="hidden">
+    <div class="topbar">
+      <div class="brand"><button id="studentBackLibrary">← Repertório</button><h1 id="studentSongTitle" style="margin-top:8px"></h1><div id="studentSongMeta" class="sub"></div></div>
+      <button class="adminAccessBtn">Administrador</button>
+    </div>
+    <div id="studentStructureCard" class="card">
+      <div class="cardHead"><strong>Estrutura da música</strong></div>
+      <div class="cardBody"><div id="studentTimeline" class="timeline"></div></div>
+    </div>
+    <div class="card">
+      <div class="cardHead"><strong>Partes para estudo</strong></div>
+      <div class="cardBody"><div id="studentSections"></div></div>
+    </div>
+  </section>
 
-      function getScoreUrl() {
-        try {
-          var saved = (localStorage.getItem(OVERRIDE_KEY) || '').trim();
-          if (saved && saved.indexOf('https://script.google.com/') === 0) return saved;
-        } catch (e) {}
-        return (cfg.drumScoreUrl || '').trim();
-      }
+  <section id="editorView" class="hidden">
+    <div class="editorHeader">
+      <div id="editorTitle" class="editorTitle"></div>
+      <div class="toolbar">
+        <button id="editorBack">← Voltar</button>
+        <button id="play" class="primary">▶ Play</button>
+        <button id="stop">■ Stop</button>
+        <label class="inline" id="bpmControl">BPM <input id="bpm" type="number" min="40" max="260" value="100"></label>
+        <button id="piecesBtn">🥁 Peças <span id="pieceCount" class="counterBadge">10</span></button>
+        <button id="clear" class="danger">Limpar</button>
+        <button id="savePattern" class="primary">Salvar padrão</button>
+      </div>
 
-      function ensureScoreLoaded(forceReload) {
-        if (!scoreLoaded || forceReload) {
-          scoreFrame.src = './score/index.html';
-          scoreLoaded = true;
-        }
-      }
+      <div id="editorStructureBar" class="editorStructureBar">
+        <span class="structureLabel">Estrutura</span>
 
-      function switchTab(tab) {
-        var isScore = tab === 'score';
-        tabTuner.setAttribute('aria-selected', String(!isScore));
-        tabScore.setAttribute('aria-selected', String(isScore));
-        tunerFrame.classList.toggle('active', !isScore);
-        scoreFrame.classList.toggle('active', isScore);
-        reloadBtn.hidden = !isScore;
+        <div id="subdivisionWrap" class="subdivisionWrap">
+          <button id="subdivisionBtn" class="subdivisionBtn" type="button">
+            <strong id="subdivisionBtnText">Semicolcheias (16)</strong>
+            <span class="subdivisionChev">▼</span>
+          </button>
 
-        if (isScore) {
-          ensureScoreLoaded(false);
-        }
+          <div id="subdivisionMenu" class="subdivisionMenu">
+            <button class="subdivisionOption" type="button" data-subdivision="eighth">
+              <span class="subdivisionOptionText"><strong>Colcheias</strong><span>2 posições por tempo</span></span>
+              <span class="subdivisionCount">8</span>
+            </button>
+            <button class="subdivisionOption" type="button" data-subdivision="sixteenth">
+              <span class="subdivisionOptionText"><strong>Semicolcheias</strong><span>4 posições por tempo</span></span>
+              <span class="subdivisionCount">16</span>
+            </button>
+            <button class="subdivisionOption" type="button" data-subdivision="triplet">
+              <span class="subdivisionOptionText"><strong>Tercinas</strong><span>3 posições por tempo</span></span>
+              <span class="subdivisionCount">12</span>
+            </button>
+            <button class="subdivisionOption" type="button" data-subdivision="sextuplet">
+              <span class="subdivisionOptionText"><strong>Sextinas</strong><span>6 posições por tempo</span></span>
+              <span class="subdivisionCount">24</span>
+            </button>
+          </div>
+        </div>
 
-        try {
-          localStorage.setItem(TAB_KEY, tab);
-        } catch (e) {}
+        <div class="measureCapsule">
+          <button id="removeMeasure" class="measureBtn" type="button" aria-label="Diminuir compasso">−</button>
+          <div id="measureLabel" class="measureLabel">Compasso <span id="measureValue" class="measureValue">1</span></div>
+          <button id="addMeasure" class="measureBtn plus" type="button" aria-label="Adicionar compasso">+</button>
+        </div>
+      </div>
 
-        if (location.hash !== '#' + tab) {
-          history.replaceState(null, '', '#' + tab);
-        }
-      }
+      <div id="studentSubdivision" class="studentSubdivision hidden">
+        <span>Subdivisão da grade:</span>
+        <b id="studentSubdivisionText">Semicolcheias · 16 posições/compasso</b>
+      </div>
+    </div>
 
-      tabTuner.addEventListener('click', function () { switchTab('tuner'); });
-      tabScore.addEventListener('click', function () { switchTab('score'); });
 
-      reloadBtn.addEventListener('click', function () {
-        ensureScoreLoaded(true);
-      });
+    <section class="card" id="gridCard">
+      <div class="cardHead"><strong id="gridTitle">Grade — 4/4 · Semicolcheias</strong><span id="readOnlyBadge" class="badge hidden">Somente leitura</span></div>
+      <div class="editorWrap"><div id="grid" class="grid"></div></div>
+      <div class="status" id="status"></div>
+    </section>
+    <div class="sourceNote" id="kitSourceNote">Preset de som: carregando...</div>
+  </section>
+</div>
+<div id="syncStatus" class="syncBadge">Iniciando DrumScore...</div>
 
-      function openModal() {
-        modalMsg.textContent = '';
-        scoreUrlInput.value = getScoreUrl();
-        settingsModal.hidden = false;
-        setTimeout(function () { scoreUrlInput.focus(); }, 30);
-      }
+<!-- MODAIS -->
+<div class="modal" id="songModal"><div class="modalBox">
+  <div class="modalHead"><strong id="songModalTitle">Nova música</strong><button data-close="songModal">Fechar</button></div>
+  <form id="songForm" class="modalBody">
+    <label class="field"><span>Nome da música</span><input id="songNameInput" required></label>
+    <label class="field"><span>Artista</span><input id="songArtistInput"></label>
+    <label class="field"><span>BPM padrão</span><input id="songBpmInput" type="number" min="30" max="300" value="100"></label>
+    <button class="primary" type="submit">Salvar</button>
+  </form>
+</div></div>
 
-      function closeModal() {
-        settingsModal.hidden = true;
-      }
+<div class="modal" id="sectionModal"><div class="modalBox">
+  <div class="modalHead"><strong>Nova parte</strong><button data-close="sectionModal">Fechar</button></div>
+  <form id="sectionForm" class="modalBody">
+    <label class="field"><span>Nome da parte</span><input id="sectionNameInput" placeholder="Ex.: Intro, Verso 1, Refrão..." required></label>
+    <label class="field"><span>Tipo</span><select id="sectionTypeInput"><option>Intro</option><option>Verso</option><option>Pré-Refrão</option><option>Refrão</option><option>Ponte</option><option>Solo</option><option>Final</option><option>Outro</option></select></label>
+    <button class="primary" type="submit">Adicionar</button>
+  </form>
+</div></div>
 
-      settingsBtn.addEventListener('click', openModal);
-      cancelModalBtn.addEventListener('click', closeModal);
-      settingsModal.addEventListener('click', function (ev) {
-        if (ev.target === settingsModal) closeModal();
-      });
+<div class="modal" id="patternModal"><div class="modalBox">
+  <div class="modalHead"><strong>Novo padrão</strong><button data-close="patternModal">Fechar</button></div>
+  <form id="patternForm" class="modalBody">
+    <label class="field"><span>Nome</span><input id="patternNameInput" placeholder="Ex.: Groove principal" required></label>
+    <label class="field"><span>Tipo</span><select id="patternTypeInput"><option>Groove</option><option>Virada</option><option>Variação</option><option>Entrada</option><option>Transição</option><option>Final</option></select></label>
+    <label class="field"><span>Compassos</span><input id="patternMeasuresInput" type="number" min="1" max="16" value="2"></label>
+    <button class="primary" type="submit">Criar e abrir editor</button>
+  </form>
+</div></div>
 
-      resetUrlBtn.addEventListener('click', function () {
-        try { localStorage.removeItem(OVERRIDE_KEY); } catch (e) {}
-        scoreUrlInput.value = (cfg.drumScoreUrl || '').trim();
-        modalMsg.textContent = '';
-        if (scoreLoaded) ensureScoreLoaded(true);
-        closeModal();
-      });
+<div class="modal" id="stageModal"><div class="modalBox">
+  <div class="modalHead"><strong>Adicionar à estrutura</strong><button data-close="stageModal">Fechar</button></div>
+  <form id="stageForm" class="modalBody">
+    <label class="field"><span>Parte</span><select id="stageSectionInput"></select></label>
+    <label class="field"><span>Padrão usado</span><select id="stagePatternInput"></select></label>
+    <label class="field"><span>Nome desta ocorrência</span><input id="stageLabelInput" placeholder="Ex.: Refrão 2"></label>
+    <button class="primary" type="submit">Adicionar</button>
+  </form>
+</div></div>
 
-      saveUrlBtn.addEventListener('click', function () {
-        var val = (scoreUrlInput.value || '').trim();
-        if (!val || val.indexOf('https://script.google.com/') !== 0 || val.indexOf('/exec') === -1) {
-          modalMsg.textContent = 'Informe uma URL válida terminada em /exec do Google Apps Script.';
-          return;
-        }
-        try {
-          localStorage.setItem(OVERRIDE_KEY, val);
-        } catch (e) {}
-        modalMsg.textContent = '';
-        ensureScoreLoaded(true);
-        closeModal();
-      });
 
-      window.addEventListener('hashchange', function () {
-        var h = (location.hash || '').replace('#', '');
-        if (h === 'tuner' || h === 'score') switchTab(h);
-      });
+<div class="modal" id="loginModal"><div class="modalBox">
+  <div class="modalHead"><strong>Administrador</strong><button data-close="loginModal">Fechar</button></div>
+  <form id="loginForm" class="modalBody">
+    <label class="field"><span>Senha</span><input id="adminPasswordInput" type="password" autocomplete="current-password" required></label>
+    <div id="loginError" class="meta" style="color:#ff9d9d;margin-bottom:10px"></div>
+    <button id="loginSubmitBtn" class="primary" type="submit">Entrar</button>
+  </form>
+</div></div>
 
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js').catch(function () {});
-        });
-      }
+<div class="modal" id="piecesModal"><div class="modalBox">
+  <div class="modalHead"><strong>Peças visíveis na grade</strong><button data-close="piecesModal">Fechar</button></div>
+  <div class="modalBody">
+    <div class="pieceActions"><button id="presetEssential">Essencial</button><button id="presetComplete">Completa</button></div>
+    <div id="pieceList" class="pieceList"></div>
+    <div class="meta" style="margin-top:10px">Ocultar uma peça preserva as notas dela. Ao reativá-la, elas voltam.</div>
+  </div>
+</div></div>
+  </section>
 
-      // Aba inicial: #hash > última salva > config.defaultTab
-      var initialTab = (location.hash || '').replace('#', '');
-      if (initialTab !== 'tuner' && initialTab !== 'score') {
-        try { initialTab = localStorage.getItem(TAB_KEY) || ''; } catch (e) { initialTab = ''; }
-      }
-      if (initialTab !== 'tuner' && initialTab !== 'score') {
-        initialTab = cfg.defaultTab === 'score' ? 'score' : 'tuner';
-      }
-      switchTab(initialTab);
-    })();
-  </script>
+  <!-- ===== VIEW 3: AJUSTES UNIFICADOS ===== -->
+  <section id="view-settings" class="spa-view" aria-label="Ajustes">
+    <div class="settings-wrap">
+      <div class="settings-hero">
+        <img src="./assets/icon-192.png" alt="DrumSuite" />
+        <div>
+          <div class="settings-title-row">
+            <h1>DrumSuite</h1>
+            <span class="ds-badge" id="settingsVersionBadge">v2.0</span>
+          </div>
+          <p>TuningNow &amp; DrumScore integrados em um único app PWA, sem iframe.</p>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h2>API do DrumScore (Google Apps Script)</h2>
+        <p class="settings-desc">A URL padrão vem do <code>config.js</code>. Use o teste abaixo após atualizar o <code>Código.gs</code> para confirmar a comunicação JSON.</p>
+        <div class="settings-field">
+          <label for="apiUrlInput">Endpoint de produção (/exec)</label>
+          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+        </div>
+        <div class="settings-row">
+          <button class="ds-btn ds-btn-primary" id="btnTestApi" type="button">Testar conexão</button>
+          <button class="ds-btn" id="btnSaveApi" type="button">Salvar neste aparelho</button>
+          <button class="ds-btn" id="btnResetApi" type="button">Usar padrão</button>
+        </div>
+        <div class="api-status" id="apiStatus"></div>
+      </div>
+
+      <div class="settings-card">
+        <h2>Cache e atualização</h2>
+        <p class="settings-desc">Se alguma tela não atualizar após um push no GitHub, limpe o cache local do app por aqui.</p>
+        <div class="settings-row">
+          <button class="ds-btn" id="btnClearCache" type="button">Limpar cache e recarregar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BARRA DE NAVEGAÇÃO INFERIOR NATIVA ===== -->
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button class="nav-item active" data-tab="tuner" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+      <span>Afinador</span>
+    </button>
+    <button class="nav-item" data-tab="score" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+        <line x1="9" y1="4" x2="9" y2="20" />
+        <line x1="15" y1="4" x2="15" y2="20" />
+      </svg>
+      <span>DrumScore</span>
+    </button>
+    <button class="nav-item" data-tab="settings" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      </svg>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <!-- Ordem de carga: config -> bridge (polyfil google.script.run) -> tuner -> score -> router -->
+  <script src="./config.js"></script>
+  <script src="./js/gas-bridge.js"></script>
+  <script src="./js/tuner.js"></script>
+  <script src="./js/score.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>
