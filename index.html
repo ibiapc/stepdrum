@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./css/score.css" />
 </head>
 <body>
-  <span class="global-ver" id="globalVer">v2.2</span>
+  <span class="global-ver" id="globalVer">v2.3</span>
 
   <!-- ===== ABA 1: TUNINGNOW ===== -->
   <section id="view-tuner" class="spa-view active" aria-label="Afinador TuningNow">
@@ -406,7 +406,7 @@
         <div>
           <div class="settings-title-row">
             <h1>DrumSuite</h1>
-            <span class="ds-badge" id="settingsVersionBadge">v2.2</span>
+            <span class="ds-badge" id="settingsVersionBadge">v2.3</span>
           </div>
           <p>TuningNow &amp; DrumScore integrados em abas estilo Chrome, sem iframe.</p>
         </div>
@@ -471,59 +471,26 @@
     </div>
   </footer>
 
-  <!-- ===== OVERLAY SELETOR DE ABAS (GRID ESTILO CHROME ANDROID) ===== -->
-  <div class="tab-switcher-overlay" id="tabSwitcher" role="dialog" aria-modal="true" aria-label="Abas abertas">
-    <div class="ts-header">
-      <div class="ts-title-group">
-        <img src="./assets/icon-192.png" alt="DrumSuite" />
-        <div>
-          <div class="ts-title">Abas</div>
-          <div class="ts-count">2 abertas</div>
-        </div>
+  <!-- ===== SELETOR SUTIL DE ABAS (PARTE INFERIOR) ===== -->
+  <div class="tab-switcher-overlay" id="tabSwitcher" role="dialog" aria-modal="true" aria-label="Trocar aba">
+    <div class="ts-sheet">
+      <div class="ts-header">
+        <span class="ts-title">Abas · 2 abertas</span>
+        <button class="ts-close" id="closeSwitcherBtn" type="button">Fechar</button>
       </div>
-      <button class="ts-close" id="closeSwitcherBtn" type="button">Fechar</button>
-    </div>
-
-    <div class="ts-grid">
-      <button class="ts-card active" data-tab-target="tuner" type="button">
-        <div class="ts-card-top">
+      <div class="ts-grid">
+        <button class="ts-card active" data-tab-target="tuner" type="button">
           <span class="ts-card-name">TuningNow</span>
           <span class="ts-card-tag">Offline</span>
-        </div>
-        <div class="ts-card-preview">
-          <div class="ts-mock-tuner">
-            <span class="ts-mock-hz">168 Hz</span>
-            <div class="ts-mock-bars">
-              <i style="height:8px"></i>
-              <i style="height:14px"></i>
-              <i class="hi" style="height:22px"></i>
-              <i style="height:16px"></i>
-              <i style="height:10px"></i>
-              <i style="height:6px"></i>
-            </div>
-          </div>
-          <span class="ts-card-desc">Afinador acústico por frequência com modos Livre e Preset.</span>
-        </div>
-      </button>
-
-      <button class="ts-card" data-tab-target="score" type="button">
-        <div class="ts-card-top">
+        </button>
+        <button class="ts-card" data-tab-target="score" type="button">
           <span class="ts-card-name">DrumScore</span>
           <span class="ts-card-tag">API</span>
-        </div>
-        <div class="ts-card-preview">
-          <div class="ts-mock-grid">
-            <i class="amber"></i><i></i><i class="amber"></i><i></i>
-            <i></i><i class="cyan"></i><i></i><i class="cyan"></i>
-            <i class="slate"></i><i></i><i class="blue"></i><i></i>
-          </div>
-          <span class="ts-card-desc">Músicas, partes, grade 4/4 colorida e reprodução por BPM.</span>
-        </div>
-      </button>
-    </div>
-
-    <div class="ts-footer">
-      <button class="ts-settings-link" id="switcherSettingsBtn" type="button">Ajustes e conexão da API</button>
+        </button>
+      </div>
+      <div class="ts-footer">
+        <button class="ts-settings-link" id="switcherSettingsBtn" type="button">Ajustes</button>
+      </div>
     </div>
   </div>
 
