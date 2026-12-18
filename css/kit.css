@@ -1,0 +1,297 @@
+/* =========================================================
+   DrumSuite v2.4 — Kit Isométrico 3/4 Blueprint Interativo
+   Monocromático técnico em repouso; acende na cor calibrada
+   da peça quando tocada na grade do DrumScore.
+   ========================================================= */
+
+#view-score .kit-toggle-btn {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid #3f3f46;
+  background: #18181c;
+  color: #fafafa;
+  border-radius: 4px;
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#view-score .kit-toggle-btn:hover {
+  background: #222228;
+  border-color: #52525b;
+}
+
+#view-score .kit-toggle-btn.active {
+  background: #fafafa;
+  color: #09090b;
+  border-color: #fafafa;
+}
+
+#view-score .kit-viz-card {
+  background: #111114;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+#view-score .kit-viz-card.hidden {
+  display: none !important;
+}
+
+#view-score .kit-viz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #27272a;
+  background: #0d0d10;
+}
+
+#view-score .kit-viz-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#view-score .kit-viz-title {
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+
+#view-score .kit-viz-readout {
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fafafa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#view-score .kit-viz-modes {
+  display: inline-flex;
+  background: #09090b;
+  border: 1px solid #27272a;
+  border-radius: 4px;
+  padding: 2px;
+  gap: 2px;
+}
+
+#view-score .kit-viz-modes button {
+  height: 24px;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: #71717a;
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#view-score .kit-viz-modes button.active {
+  background: #fafafa;
+  color: #09090b;
+}
+
+#view-score .kit-viz-stage {
+  background: #09090b;
+  padding: 12px 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#view-score .kit-iso-svg {
+  width: 100%;
+  max-width: 680px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+/* Blueprint wireframe lines (sempre discretas) */
+#view-score .bp-guide {
+  stroke: #1c1c20;
+  stroke-width: 0.8;
+  stroke-dasharray: 4 4;
+  fill: none;
+}
+
+#view-score .bp-stand {
+  stroke: #3f3f46;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+#view-score .bp-stand-heavy {
+  stroke: #52525b;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+/* Peças interativas do kit isométrico */
+#view-score .iso-piece {
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#view-score .iso-piece .iso-shell {
+  fill: #0d0d10;
+  stroke: #52525b;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition: fill 0.19s ease-out, stroke 0.19s ease-out, filter 0.19s ease-out;
+}
+
+#view-score .iso-piece .iso-head {
+  fill: #131317;
+  stroke: #71717a;
+  stroke-width: 1.5;
+  transition: fill 0.19s ease-out, stroke 0.19s ease-out, filter 0.19s ease-out;
+}
+
+#view-score .iso-piece .iso-hoop {
+  fill: none;
+  stroke: #52525b;
+  stroke-width: 1.1;
+  transition: stroke 0.19s ease-out, stroke-width 0.19s ease-out;
+}
+
+#view-score .iso-piece .iso-lug {
+  fill: #18181c;
+  stroke: #52525b;
+  stroke-width: 1;
+  transition: stroke 0.19s ease-out;
+}
+
+#view-score .iso-piece .iso-label {
+  fill: #52525b;
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  pointer-events: none;
+  user-select: none;
+  transition: fill 0.19s ease-out;
+}
+
+/* ===== IMPACTOS ===== */
+#view-score .iso-piece.hit-normal {
+  animation: isoHitPulse 180ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+#view-score .iso-piece.hit-normal .iso-head,
+#view-score .iso-piece.hit-normal .iso-shell {
+  fill: rgba(var(--rgb), 0.78);
+  stroke: rgb(var(--rgb));
+  filter: drop-shadow(0 0 10px rgba(var(--rgb), 0.62));
+  transition: none;
+}
+
+#view-score .iso-piece.hit-normal .iso-head {
+  fill: rgba(var(--rgb), 0.95);
+}
+
+#view-score .iso-piece.hit-normal .iso-hoop {
+  stroke: #fafafa;
+  transition: none;
+}
+
+#view-score .iso-piece.hit-normal .iso-lug {
+  stroke: rgba(250, 250, 250, 0.7);
+  transition: none;
+}
+
+#view-score .iso-piece.hit-normal .iso-label {
+  fill: #fafafa;
+  transition: none;
+}
+
+#view-score .iso-piece.hit-ghost .iso-head {
+  fill: rgba(var(--rgb), 0.34);
+  stroke: rgba(var(--rgb), 0.85);
+  filter: drop-shadow(0 0 6px rgba(var(--rgb), 0.35));
+  transition: none;
+}
+
+#view-score .iso-piece.hit-ghost .iso-shell {
+  fill: rgba(var(--rgb), 0.18);
+  stroke: rgba(var(--rgb), 0.65);
+  transition: none;
+}
+
+#view-score .iso-piece.hit-ghost .iso-label {
+  fill: rgba(250, 250, 250, 0.85);
+  transition: none;
+}
+
+#view-score .iso-piece.hit-accent {
+  animation: isoHitPulse 150ms ease-out;
+}
+
+#view-score .iso-piece.hit-accent .iso-hoop {
+  stroke: rgb(var(--rgb));
+  stroke-width: 2.8;
+  transition: none;
+}
+
+#view-score .iso-piece.hit-accent .iso-head {
+  fill: rgba(var(--rgb), 0.20);
+  stroke: rgb(var(--rgb));
+  filter: drop-shadow(0 0 11px rgba(var(--rgb), 0.82));
+  transition: none;
+}
+
+#view-score .iso-piece.hit-accent .iso-label {
+  fill: rgb(var(--rgb));
+  transition: none;
+}
+
+@keyframes isoHitPulse {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+/* Modo "Só Kit": esconde grade mantendo botões e reprodução acessíveis */
+#view-score.kit-only-mode #gridCard .editorWrap,
+#view-score.kit-only-mode #gridCard .status {
+  display: none;
+}
+
+#view-score.kit-only-mode .kit-viz-stage {
+  padding: 20px 10px 18px;
+}
+
+#view-score.kit-only-mode .kit-iso-svg {
+  max-width: 780px;
+}

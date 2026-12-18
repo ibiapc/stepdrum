@@ -2712,7 +2712,7 @@ function playbackTick() {
     inst = instruments[i];
     if (!visibleInstruments[inst.id]) continue;
     a = data[noteKey(inst.id,playStep)];
-    if (a) playSound(inst.id,now,a);
+    if (a) { playSound(inst.id,now,a); if (window.DrumKitVisualizer) window.DrumKitVisualizer.trigger(inst.id,a); }
   }
 
   setPlayingColumn(playStep);

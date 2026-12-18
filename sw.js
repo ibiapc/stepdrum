@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drumsuite-v2.3.0';
+const CACHE_NAME = 'drumsuite-v2.4.0';
 
 const CORE_ASSETS = [
   './',
@@ -7,10 +7,12 @@ const CORE_ASSETS = [
   './css/shell.css',
   './css/tuner.css',
   './css/score.css',
+  './css/kit.css',
   './js/gas-bridge.js',
   './js/app.js',
   './js/tuner.js',
-  './js/score.js'
+  './js/score.js',
+  './js/kit-visualizer.js'
 ];
 
 const OPTIONAL_ASSETS = [
