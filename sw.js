@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drumsuite-v2.4.0';
+const CACHE_NAME = 'drumsuite-v2.6.0';
 
 const CORE_ASSETS = [
   './',

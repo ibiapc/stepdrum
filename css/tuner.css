@@ -31,7 +31,7 @@ background-color: var(--bg);
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
 }
-#view-tuner {
+#view-tuner.active {
 display: flex;
       justify-content: center;
       padding: max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
