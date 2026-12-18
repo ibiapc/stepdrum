@@ -219,7 +219,7 @@ function handleApiRequest_(action, args) {
   } else if (action === 'apiSaveDataAdmin') {
     result = apiSaveDataAdmin(args[0], args[1]);
   } else if (action === 'apiPing') {
-    result = { success: true, version: 'DrumSuite API v2.0' };
+    result = { success: true, version: 'DrumScore API v15.0' };
   } else {
     result = { success: false, error: 'Ação não permitida: ' + action };
   }

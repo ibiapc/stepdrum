@@ -1,7 +1,7 @@
 /* =========================================================
-   DrumSuite v2.4 — Kit Isométrico 3/4 Blueprint Interativo
-   Monocromático técnico em repouso; acende na cor calibrada
-   da peça quando tocada na grade do DrumScore.
+   DrumScore v15.2 — Kit Vista Superior Wireframe Interativo
+   Baseado na arte enviada pelo usuário: contorno branco/zinco
+   em repouso; acende na cor calibrada da peça ao tocar.
    ========================================================= */
 
 #view-score .kit-toggle-btn {
@@ -36,7 +36,7 @@
 }
 
 #view-score .kit-viz-card {
-  background: #111114;
+  background: #09090b;
   border: 1px solid #27272a;
   border-radius: 6px;
   overflow: hidden;
@@ -118,7 +118,7 @@
 
 #view-score .kit-viz-stage {
   background: #09090b;
-  padding: 12px 8px 10px;
+  padding: 14px 10px 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,37 +126,42 @@
 
 #view-score .kit-iso-svg {
   width: 100%;
-  max-width: 680px;
+  max-width: 720px;
   height: auto;
   display: block;
   overflow: visible;
 }
 
-/* Blueprint wireframe lines (sempre discretas) */
-#view-score .bp-guide {
-  stroke: #1c1c20;
-  stroke-width: 0.8;
-  stroke-dasharray: 4 4;
-  fill: none;
-}
-
+/* Ferragens e estantes discretas (cinza grafite) */
 #view-score .bp-stand {
-  stroke: #3f3f46;
+  stroke: #52525b;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
 }
 
-#view-score .bp-stand-heavy {
+#view-score .bp-stand rect {
+  fill: #141418;
   stroke: #52525b;
+  stroke-width: 1.3;
+}
+
+#view-score .bp-stand-heavy {
+  stroke: #63636e;
   stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
 }
 
-/* Peças interativas do kit isométrico */
+#view-score .bp-foot {
+  fill: #18181c;
+  stroke: #63636e;
+  stroke-width: 1.5;
+}
+
+/* Peças interativas (fiel à arte enviada: fundo grafite fosco + borda branca) */
 #view-score .iso-piece {
   cursor: pointer;
   transform-box: fill-box;
@@ -164,40 +169,69 @@
 }
 
 #view-score .iso-piece .iso-shell {
-  fill: #0d0d10;
-  stroke: #52525b;
-  stroke-width: 1.4;
+  fill: #18181c;
+  stroke: #f4f4f5;
+  stroke-width: 2.2;
   stroke-linejoin: round;
   transition: fill 0.19s ease-out, stroke 0.19s ease-out, filter 0.19s ease-out;
 }
 
 #view-score .iso-piece .iso-head {
-  fill: #131317;
-  stroke: #71717a;
-  stroke-width: 1.5;
+  fill: #232328;
+  stroke: #f4f4f5;
+  stroke-width: 2.2;
   transition: fill 0.19s ease-out, stroke 0.19s ease-out, filter 0.19s ease-out;
 }
 
 #view-score .iso-piece .iso-hoop {
   fill: none;
+  stroke: #a1a1aa;
+  stroke-width: 1.3;
+  transition: stroke 0.19s ease-out, stroke-width 0.19s ease-out;
+}
+
+#view-score .iso-piece .iso-groove {
+  fill: none;
   stroke: #52525b;
   stroke-width: 1.1;
-  transition: stroke 0.19s ease-out, stroke-width 0.19s ease-out;
+  transition: stroke 0.19s ease-out;
+}
+
+#view-score .iso-piece .iso-groove-soft {
+  fill: none;
+  stroke: #3f3f46;
+  stroke-width: 0.9;
+  transition: stroke 0.19s ease-out;
 }
 
 #view-score .iso-piece .iso-lug {
   fill: #18181c;
-  stroke: #52525b;
-  stroke-width: 1;
+  stroke: #a1a1aa;
+  stroke-width: 1.25;
   transition: stroke 0.19s ease-out;
 }
 
+#view-score .iso-piece .iso-lug-stem {
+  fill: #18181c;
+  stroke: #71717a;
+  stroke-width: 1.2;
+  transition: stroke 0.19s ease-out;
+}
+
+#view-score .iso-piece .iso-pedal {
+  fill: #18181c;
+  stroke: #71717a;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  transition: fill 0.19s ease-out, stroke 0.19s ease-out, filter 0.19s ease-out;
+}
+
 #view-score .iso-piece .iso-label {
-  fill: #52525b;
+  fill: #71717a;
   font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-anchor: middle;
   pointer-events: none;
   user-select: none;
@@ -210,24 +244,28 @@
 }
 
 #view-score .iso-piece.hit-normal .iso-head,
-#view-score .iso-piece.hit-normal .iso-shell {
-  fill: rgba(var(--rgb), 0.78);
+#view-score .iso-piece.hit-normal .iso-shell,
+#view-score .iso-piece.hit-normal .iso-pedal {
+  fill: rgba(var(--rgb), 0.72);
   stroke: rgb(var(--rgb));
-  filter: drop-shadow(0 0 10px rgba(var(--rgb), 0.62));
+  filter: drop-shadow(0 0 11px rgba(var(--rgb), 0.65));
   transition: none;
 }
 
 #view-score .iso-piece.hit-normal .iso-head {
-  fill: rgba(var(--rgb), 0.95);
+  fill: rgba(var(--rgb), 0.88);
 }
 
-#view-score .iso-piece.hit-normal .iso-hoop {
-  stroke: #fafafa;
+#view-score .iso-piece.hit-normal .iso-hoop,
+#view-score .iso-piece.hit-normal .iso-groove,
+#view-score .iso-piece.hit-normal .iso-groove-soft {
+  stroke: rgba(250, 250, 250, 0.82);
   transition: none;
 }
 
-#view-score .iso-piece.hit-normal .iso-lug {
-  stroke: rgba(250, 250, 250, 0.7);
+#view-score .iso-piece.hit-normal .iso-lug,
+#view-score .iso-piece.hit-normal .iso-lug-stem {
+  stroke: #fafafa;
   transition: none;
 }
 
@@ -236,21 +274,22 @@
   transition: none;
 }
 
-#view-score .iso-piece.hit-ghost .iso-head {
+#view-score .iso-piece.hit-ghost .iso-head,
+#view-score .iso-piece.hit-ghost .iso-pedal {
   fill: rgba(var(--rgb), 0.34);
-  stroke: rgba(var(--rgb), 0.85);
-  filter: drop-shadow(0 0 6px rgba(var(--rgb), 0.35));
+  stroke: rgba(var(--rgb), 0.9);
+  filter: drop-shadow(0 0 6px rgba(var(--rgb), 0.38));
   transition: none;
 }
 
 #view-score .iso-piece.hit-ghost .iso-shell {
   fill: rgba(var(--rgb), 0.18);
-  stroke: rgba(var(--rgb), 0.65);
+  stroke: rgba(var(--rgb), 0.75);
   transition: none;
 }
 
 #view-score .iso-piece.hit-ghost .iso-label {
-  fill: rgba(250, 250, 250, 0.85);
+  fill: rgba(250, 250, 250, 0.88);
   transition: none;
 }
 
@@ -264,10 +303,11 @@
   transition: none;
 }
 
-#view-score .iso-piece.hit-accent .iso-head {
-  fill: rgba(var(--rgb), 0.20);
+#view-score .iso-piece.hit-accent .iso-head,
+#view-score .iso-piece.hit-accent .iso-pedal {
+  fill: rgba(var(--rgb), 0.22);
   stroke: rgb(var(--rgb));
-  filter: drop-shadow(0 0 11px rgba(var(--rgb), 0.82));
+  filter: drop-shadow(0 0 12px rgba(var(--rgb), 0.85));
   transition: none;
 }
 
@@ -278,7 +318,7 @@
 
 @keyframes isoHitPulse {
   0% { transform: scale(1); }
-  25% { transform: scale(1.045); }
+  25% { transform: scale(1.04); }
   100% { transform: scale(1); }
 }
 
@@ -293,5 +333,5 @@
 }
 
 #view-score.kit-only-mode .kit-iso-svg {
-  max-width: 780px;
+  max-width: 820px;
 }

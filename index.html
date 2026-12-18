@@ -6,214 +6,17 @@
   <meta name="theme-color" content="#09090b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DrumSuite" />
-  <title>DrumSuite — Afinador & DrumScore</title>
+  <meta name="apple-mobile-web-app-title" content="DrumScore" />
+  <title>DrumScore</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-  <link rel="stylesheet" href="./css/shell.css" />
-  <link rel="stylesheet" href="./css/tuner.css" />
   <link rel="stylesheet" href="./css/score.css" />
   <link rel="stylesheet" href="./css/kit.css" />
 </head>
 <body>
-  <span class="global-ver" id="globalVer">v2.6</span>
-
-  <!-- ===== ABA 1: TUNINGNOW ===== -->
-  <section id="view-tuner" class="spa-view active" aria-label="Afinador TuningNow">
-    <main class="app">
-    <!-- Top Header -->
-    <header class="header">
-      <div class="brand">
-        <span class="brand-dot" id="statusDot"></span>
-        <span class="brand-title">TuningNow</span>
-      </div>
-      <button class="btn-mic" id="btnMic" type="button">
-        <span id="btnMicText">Ativar Mic</span>
-      </button>
-    </header>
-
-    <!-- Mode Switch: Livre vs Preset -->
-    <nav class="mode-switch" aria-label="Modo de Operação">
-      <button class="mode-btn" data-mode="livre" id="btnModeLivre" type="button">Livre</button>
-      <button class="mode-btn active" data-mode="preset" id="btnModePreset" type="button">Preset</button>
-    </nav>
-
-    <!-- PRESET MODE PANEL: Kit & Drums Manager -->
-    <section class="card preset-panel" id="presetPanel" aria-label="Gerenciador de Kits e Tambores">
-      <!-- Kit Bar -->
-      <div class="kit-bar">
-        <select class="kit-select" id="kitSelect" aria-label="Selecionar Kit"></select>
-        <button class="icon-pill-btn primary-outline" id="btnNewKit" type="button">+ Kit</button>
-        <button class="icon-pill-btn" id="btnEditKit" type="button" title="Editar kit e tambores">Editar Kit</button>
-      </div>
-
-      <!-- Drums Strip -->
-      <div class="drums-strip" id="drumsStrip"></div>
-
-      <!-- Empty Kit Fallback -->
-      <div class="empty-kit-box hidden" id="emptyKitBox">
-        <span>Este kit ainda não possui tambores cadastrados.</span>
-        <button class="btn-primary" id="btnAddFirstDrum" type="button">+ Configurar Tambores no Kit</button>
-      </div>
-
-      <!-- Active Drum Specs & Head Selector -->
-      <div id="activeDrumControls">
-        <div class="drum-detail-row" style="margin-bottom: 8px;">
-          <span class="drum-specs-badge" id="activeDrumBadge">Tom 10" · 6 Lugs</span>
-          <div class="drum-actions">
-            <button class="mini-link-btn" id="btnQuickEditKit" type="button">Ajustar Células</button>
-          </div>
-        </div>
-
-        <div class="head-row" id="headTabs">
-          <button class="head-btn active" data-head="batter" type="button">
-            <span>Top · Batedeira</span>
-            <span class="head-hz-hint" id="batterHintHz">175.0 Hz (F3)</span>
-          </button>
-          <button class="head-btn" data-head="resonant" type="button">
-            <span>Bot · Resposta</span>
-            <span class="head-hz-hint" id="resonantHintHz">196.0 Hz (G3)</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- HERO READOUT CARD (Centralized readout, no lug ring: Captured Hz highlighted + Target Hz smaller below) -->
-    <section class="card hero-card" id="heroCard" aria-live="polite">
-      <div class="status-pill" id="statusPill">Microfone Desativado</div>
-
-      <!-- Primary Highlighted Captured Frequency -->
-      <div class="captured-wrapper">
-        <span class="captured-freq idle" id="capturedFreq">---.-</span>
-        <span class="captured-unit">Hz</span>
-      </div>
-
-      <!-- Smaller Target Frequency Directly Below -->
-      <div class="target-subline" id="targetSubline">
-        <button class="step-btn" id="btnTargetDown" type="button" title="Diminuir alvo">−</button>
-        <span class="target-label">
-          <span id="targetPrefixLabel">Alvo Top:</span>
-          <button class="target-value-btn" id="btnTargetEdit" type="button" title="Clique para definir frequência alvo">
-            <span id="targetFreqDisplay">175.0</span> Hz (<span id="targetNoteDisplay">F3</span>)
-          </button>
-        </span>
-        <button class="step-btn" id="btnTargetUp" type="button" title="Aumentar alvo">+</button>
-        <button class="livre-ref-toggle hidden" id="btnLivreRefMode" type="button" title="Alternar entre nota cromática automática e alvo fixo">Auto Nota</button>
-      </div>
-
-      <div class="note-meta" id="noteMeta">Toque em "Ativar Mic" e golpeie a pele</div>
-
-      <!-- Linear Deviation Meter -->
-      <div class="meter-container">
-        <div class="meter-track">
-          <div class="meter-center-zone" id="meterCenterZone"></div>
-          <div class="meter-needle" id="meterNeedle"></div>
-        </div>
-        <div class="meter-labels">
-          <span id="meterMinLabel">-15 Hz</span>
-          <span id="meterCenterLabel">ALVO</span>
-          <span id="meterMaxLabel">+15 Hz</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Real-Time Spectrum Analyzer -->
-    <section class="card">
-      <div class="rta-header">
-        <span class="section-title">Espectro RTA</span>
-        <span class="rta-peak-info" id="rtaPeakInfo">Pico: -- Hz</span>
-      </div>
-      <div class="canvas-wrap">
-        <canvas id="rtaCanvas"></canvas>
-      </div>
-    </section>
-
-    <!-- Dynamic Filters & Audio Hardware -->
-    <section class="card controls-grid">
-      <div class="filter-header-row">
-        <span class="section-title">Filtro Dinâmico de Frequência</span>
-        <button class="auto-filter-pill active" id="btnAutoFilter" type="button" title="Ajusta o filtro automaticamente conforme o tipo de tambor selecionado">Auto por Tambor: ON</button>
-      </div>
-      <div class="filter-row" id="filterRow">
-        <button class="chip-btn" data-filter="low" type="button">Graves</button>
-        <button class="chip-btn active" data-filter="standard" type="button">Padrão</button>
-        <button class="chip-btn" data-filter="high" type="button">Agudos</button>
-        <button class="chip-btn" data-filter="full" type="button">Livre</button>
-      </div>
-
-      <div class="toggles-row">
-        <button class="toggle-btn" id="btnFineMode" type="button">Ajuste Fino (±0.5 Hz)</button>
-        <button class="toggle-btn active" id="btnHoldMode" type="button">Congelar Golpe</button>
-      </div>
-
-      <div class="slider-row">
-        <div class="slider-header">
-          <span>Sensibilidade (Gate)</span>
-          <span id="gateValueLabel">-42 dB</span>
-        </div>
-        <input type="range" id="gateSlider" min="-70" max="-15" step="1" value="-42" />
-      </div>
-
-      <div class="mic-select-row">
-        <select id="micSelect" aria-label="Selecionar microfone">
-          <option value="">Microfone Padrão</option>
-        </select>
-        <button class="action-btn" id="btnCalibrate" type="button">Calibrar Ruído</button>
-        <button class="action-btn" id="btnResetAll" type="button" title="Restaurar kits de fábrica">Reset</button>
-      </div>
-    </section>
-
-    <div class="footer-note">TuningNow · Afinador de Bateria (Livre, Preset &amp; Kits)</div>
-  </main>
-
-  <!-- MODAL: + Kit / Editar Kit with 2-Level Drum Cells -->
-  <div class="modal-backdrop hidden" id="kitModal" role="dialog" aria-modal="true" aria-labelledby="kitModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 class="modal-title" id="kitModalTitle">Novo Kit</h2>
-        <div class="modal-header-tools">
-          <button class="modal-tool-btn hidden" id="btnDuplicateKitInModal" type="button" title="Criar cópia deste kit">Duplicar Kit</button>
-          <button class="modal-close" id="btnCloseKitModal" type="button">×</button>
-        </div>
-      </div>
-
-      <div class="modal-scroll-body">
-        <div class="form-group">
-          <label class="form-label" for="kitNameInput">Nome do Kit</label>
-          <input class="form-input" id="kitNameInput" type="text" placeholder="Ex: Kit Principal, Odery, Estúdio..." maxlength="40" />
-        </div>
-
-        <div class="quick-add-bar">
-          <span class="form-label">Tambores do Kit (<span id="cellsCountBadge">0</span>)</span>
-          <div class="quick-add-pills">
-            <button class="quick-type-btn" data-add-type="Caixa" type="button">+ Caixa</button>
-            <button class="quick-type-btn" data-add-type="Tom" type="button">+ Tom</button>
-            <button class="quick-type-btn" data-add-type="Surdo" type="button">+ Surdo</button>
-            <button class="quick-type-btn" data-add-type="Bumbo" type="button">+ Bumbo</button>
-          </div>
-        </div>
-
-        <!-- 2-Level Cells Container -->
-        <div class="cells-container" id="kitDrumsCellsList"></div>
-
-        <button class="add-cell-full-btn" id="btnAddGenericCell" type="button">+ Adicionar Célula de Tambor</button>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn-secondary hidden" id="btnDeleteKitInModal" type="button">Excluir Kit</button>
-        <div style="display: flex; gap: 8px; margin-left: auto;">
-          <button class="btn-secondary" id="btnCancelKitModal" type="button">Cancelar</button>
-          <button class="btn-primary" id="btnSaveKitModal" type="button">Salvar Kit</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  </section>
-
-  <!-- ===== ABA 2: DRUMSCORE ===== -->
-  <section id="view-score" class="spa-view" aria-label="DrumScore">
+  <div class="ds-version-badge" aria-hidden="true">v15.2</div>
+  <main id="view-score">
     <div class="appShell">
 <section id="adminLibraryView" class="hidden">
     <div class="topbar">
@@ -397,109 +200,18 @@
     <div class="meta" style="margin-top:10px">Ocultar uma peça preserva as notas dela. Ao reativá-la, elas voltam.</div>
   </div>
 </div></div>
-  </section>
-
-  <!-- ===== AJUSTES ===== -->
-  <section id="view-settings" class="spa-view" aria-label="Ajustes">
-    <div class="settings-wrap">
-      <div class="settings-hero">
-        <img src="./assets/icon-192.png" alt="DrumSuite" />
-        <div>
-          <div class="settings-title-row">
-            <h1>DrumSuite</h1>
-            <span class="ds-badge" id="settingsVersionBadge">v2.6</span>
-          </div>
-          <p>TuningNow &amp; DrumScore integrados em abas estilo Chrome, sem iframe.</p>
-        </div>
-      </div>
-
-      <div class="settings-card">
-        <h2>API do DrumScore (Google Apps Script)</h2>
-        <p class="settings-desc">A URL padrão vem do <code>config.js</code>. Use o teste abaixo após atualizar o <code>Código.gs</code> para confirmar a comunicação JSON.</p>
-        <div class="settings-field">
-          <label for="apiUrlInput">Endpoint de produção (/exec)</label>
-          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
-        </div>
-        <div class="settings-row">
-          <button class="ds-btn ds-btn-primary" id="btnTestApi" type="button">Testar conexão</button>
-          <button class="ds-btn" id="btnSaveApi" type="button">Salvar neste aparelho</button>
-          <button class="ds-btn" id="btnResetApi" type="button">Usar padrão</button>
-        </div>
-        <div class="api-status" id="apiStatus"></div>
-      </div>
-
-      <div class="settings-card">
-        <h2>Cache e atualização</h2>
-        <p class="settings-desc">Se alguma tela não atualizar após um push no GitHub, limpe o cache local do app por aqui.</p>
-        <div class="settings-row">
-          <button class="ds-btn" id="btnClearCache" type="button">Limpar cache e recarregar</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== BARRA INFERIOR ESTILO CHROME ===== -->
-  <footer class="chrome-bar" role="navigation" aria-label="Abas do aplicativo">
-    <!-- Desktop / paisagem larga: abas horizontais estilo Chrome -->
-    <div class="chrome-strip">
-      <button class="chrome-tab active" data-tab-target="tuner" type="button">
-        <span class="chrome-tab-dot"></span>
-        <span>TuningNow</span>
-      </button>
-      <button class="chrome-tab" data-tab-target="score" type="button">
-        <span class="chrome-tab-dot"></span>
-        <span>DrumScore</span>
-      </button>
-    </div>
-
-    <!-- Mobile: pílula da aba atual (toque abre o grid de abas) -->
-    <button class="chrome-current-pill" id="currentTabPill" type="button" aria-label="Trocar aba">
-      <span class="pill-dot"></span>
-      <span class="label" id="currentTabLabel">TuningNow</span>
-      <span class="pill-sub" id="currentTabSub">Afinador</span>
-    </button>
-
-    <div class="chrome-actions">
-      <button class="tab-counter-btn" id="openSwitcherBtn" type="button" title="Ver abas abertas" aria-label="Ver abas abertas (2)">
-        <span class="tab-counter-box">2</span>
-      </button>
-      <button class="chrome-icon-btn" id="settingsNavBtn" type="button" title="Ajustes" aria-label="Ajustes">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-        </svg>
-      </button>
-    </div>
-  </footer>
-
-  <!-- ===== SELETOR SUTIL DE ABAS (PARTE INFERIOR) ===== -->
-  <div class="tab-switcher-overlay" id="tabSwitcher" role="dialog" aria-modal="true" aria-label="Trocar aba">
-    <div class="ts-sheet">
-      <div class="ts-header">
-        <span class="ts-title">Abas · 2 abertas</span>
-        <button class="ts-close" id="closeSwitcherBtn" type="button">Fechar</button>
-      </div>
-      <div class="ts-grid">
-        <button class="ts-card active" data-tab-target="tuner" type="button">
-          <span class="ts-card-name">TuningNow</span>
-          <span class="ts-card-tag">Offline</span>
-        </button>
-        <button class="ts-card" data-tab-target="score" type="button">
-          <span class="ts-card-name">DrumScore</span>
-          <span class="ts-card-tag">API</span>
-        </button>
-      </div>
-      <div class="ts-footer">
-        <button class="ts-settings-link" id="switcherSettingsBtn" type="button">Ajustes</button>
-      </div>
-    </div>
-  </div>
+  </main>
 
   <script src="./config.js"></script>
   <script src="./js/gas-bridge.js"></script>
-  <script src="./js/tuner.js"></script>
   <script src="./js/kit-visualizer.js"></script>
   <script src="./js/score.js"></script>
-  <script src="./js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

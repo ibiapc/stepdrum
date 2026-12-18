@@ -1,7 +1,7 @@
 {
-  "name": "DrumSuite — TuningNow & DrumScore",
-  "short_name": "DrumSuite",
-  "description": "Aplicativo unificado para bateristas: afinador acústico por frequência (TuningNow) e montagem/estudo de músicas e padrões (DrumScore).",
+  "name": "DrumScore",
+  "short_name": "DrumScore",
+  "description": "Montagem, visualização isométrica e estudo de músicas e padrões de bateria.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -25,26 +25,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./assets/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Afinador (TuningNow)",
-      "short_name": "Afinador",
-      "url": "./index.html#tuner",
-      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "DrumScore",
-      "short_name": "DrumScore",
-      "url": "./index.html#score",
-      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

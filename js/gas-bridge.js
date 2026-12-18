@@ -1,5 +1,5 @@
 /* =========================================================
-   DrumSuite v2.0 — Google Apps Script Fetch Bridge
+   DrumScore v15.0 — Google Apps Script Fetch Bridge
    Permite que o código V14.5 do DrumScore rode 100% nativo
    no GitHub Pages usando fetch() contra a API JSON /exec.
    ========================================================= */
@@ -13,7 +13,7 @@
         return saved;
       }
     } catch (e) {}
-    var cfg = window.DRUM_SUITE_CONFIG || {};
+    var cfg = window.DRUMSCORE_CONFIG || {};
     return (cfg.apiUrl || '').trim();
   }
 
@@ -45,7 +45,7 @@
         if (typeof onFailure === 'function') {
           onFailure(error);
         } else {
-          console.error('[DrumSuite Bridge]', action, error);
+          console.error('[DrumScore Bridge]', action, error);
         }
       });
   }
@@ -79,7 +79,7 @@
     return api;
   }
 
-  window.DRUM_SUITE_API = {
+  window.DRUMSCORE_API = {
     getUrl: getApiUrl,
     ping: function (onSuccess, onFailure) {
       invokeApi('apiPing', [], onSuccess, onFailure);

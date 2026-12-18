@@ -1,16 +1,12 @@
-const CACHE_NAME = 'drumsuite-v2.6.0';
+const CACHE_NAME = 'drumscore-v15.2.0';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './config.js',
-  './css/shell.css',
-  './css/tuner.css',
   './css/score.css',
   './css/kit.css',
   './js/gas-bridge.js',
-  './js/app.js',
-  './js/tuner.js',
   './js/score.js',
   './js/kit-visualizer.js'
 ];
@@ -18,8 +14,7 @@ const CORE_ASSETS = [
 const OPTIONAL_ASSETS = [
   './manifest.json',
   './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/icon-maskable-512.png'
+  './assets/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

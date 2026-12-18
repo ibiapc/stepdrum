@@ -2016,7 +2016,7 @@ background:rgba(0,0,0,.78);
 }
 
 /* =========================================================
-   DRUMSUITE v2.2 — GEOMETRIA RETA & TIPOGRAFIA TUNINGNOW
+   DRUMSCORE v15.0 — GEOMETRIA RETA & TIPOGRAFIA MONOSPACE
    Poucos cantos arredondados (6px / 4px / 3px), fonte mono
    em controles/métricas e cores calibradas na grade.
    ========================================================= */
@@ -2151,7 +2151,7 @@ background:rgba(0,0,0,.78);
 }
 
 /* =========================================================
-   DRUMSUITE v2.3 — MONOCROMÁTICO PURO FORA DA GRADE
+   DRUMSCORE v15.0 — MONOCROMÁTICO PURO FORA DA GRADE
    Remove qualquer resto âmbar/marrom/verde dos cards, ícones,
    badges e controles. Cor apenas nas células da grade.
    ========================================================= */
@@ -2263,4 +2263,37 @@ background:rgba(0,0,0,.78);
 #view-score .inst .instIcon svg,
 #view-score .pieceIcon svg {
   stroke: rgb(var(--inst-rgb)) !important;
+}
+
+
+/* Standalone base (DrumScore v15.0) */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #09090b;
+  color: #fafafa;
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+#view-score {
+  display: block;
+  min-height: 100vh;
+  background: #09090b;
+}
+.ds-version-badge {
+  position: fixed;
+  top: 8px;
+  right: 10px;
+  z-index: 900;
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #71717a;
+  background: rgba(17, 17, 20, 0.85);
+  border: 1px solid #27272a;
+  border-radius: 3px;
+  padding: 2px 6px;
+  pointer-events: none;
+  user-select: none;
 }
