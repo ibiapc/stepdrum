@@ -96,6 +96,7 @@
   if (openSwitcherBtn) openSwitcherBtn.addEventListener('click', openSwitcher);
   if (currentPill) currentPill.addEventListener('click', openSwitcher);
   if (closeSwitcherBtn) closeSwitcherBtn.addEventListener('click', closeSwitcher);
+  if (switcher) switcher.addEventListener('click', function (ev) { if (ev.target === switcher) closeSwitcher(); });
   if (settingsNavBtn) settingsNavBtn.addEventListener('click', function () { switchTab('settings'); });
   if (switcherSettingsBtn) switcherSettingsBtn.addEventListener('click', function () { switchTab('settings'); });
 

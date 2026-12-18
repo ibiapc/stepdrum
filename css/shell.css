@@ -225,226 +225,151 @@ html, body {
   }
 }
 
-/* ===== Overlay Grid de Abas (estilo Chrome) ===== */
+/* ===== Seletor sutil de abas (ancorado na parte inferior) ===== */
 .tab-switcher-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(9, 9, 11, 0.96);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex;
   flex-direction: column;
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+  justify-content: flex-end;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
   opacity: 0;
   pointer-events: none;
-  transform: translateY(16px) scale(0.985);
-  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.16s ease;
 }
 
 .tab-switcher-overlay.open {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0) scale(1);
+}
+
+.ts-sheet {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background: #111114;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transform: translateY(10px);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tab-switcher-overlay.open .ts-sheet {
+  transform: translateY(0);
 }
 
 .ts-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.ts-title-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ts-title-group img {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1px solid var(--ds-border);
+  padding: 4px 6px 6px;
+  border-bottom: 1px solid #27272a;
 }
 
 .ts-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ds-text);
-}
-
-.ts-count {
-  font-size: 12px;
-  color: var(--ds-muted);
+  font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a1a1aa;
 }
 
 .ts-close {
-  border-radius: 999px;
-  border: 1px solid var(--ds-border-strong);
-  background: var(--ds-surface-2);
-  color: var(--ds-text);
-  padding: 7px 14px;
-  font-size: 12.5px;
+  border: 0;
+  background: transparent;
+  color: #a1a1aa;
+  font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 6px;
   cursor: pointer;
+}
+
+.ts-close:hover {
+  color: #fafafa;
 }
 
 .ts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  max-width: 720px;
-  width: 100%;
-  margin: 0 auto;
+  gap: 6px;
 }
 
 .ts-card {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   text-align: left;
-  background: var(--ds-surface);
-  border: 1.5px solid var(--ds-border);
-  border-radius: 18px;
-  padding: 0;
-  overflow: hidden;
+  background: #09090b;
+  border: 1px solid #27272a;
+  border-radius: 5px;
+  padding: 12px 12px;
   cursor: pointer;
-  color: var(--ds-text);
-  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  color: #fafafa;
+  transition: border-color 0.14s ease, background 0.14s ease;
 }
 
-.ts-card:active {
-  transform: scale(0.97);
+.ts-card:hover {
+  background: #18181c;
 }
 
 .ts-card.active {
   border-color: #fafafa;
-  box-shadow: 0 0 0 1px rgba(250, 250, 250, 0.25), 0 14px 30px rgba(0, 0, 0, 0.5);
-}
-
-.ts-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 11px 13px;
-  background: var(--ds-surface-2);
-  border-bottom: 1px solid var(--ds-border);
+  background: #18181c;
 }
 
 .ts-card-name {
   font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ts-card-tag {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--ds-muted);
-  border: 1px solid var(--ds-border-strong);
-  border-radius: 999px;
-  padding: 2px 7px;
-  flex-shrink: 0;
-}
-
-.ts-card-preview {
-  padding: 16px 14px 18px;
-  min-height: 150px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  background: #09090b;
-}
-
-.ts-mock-tuner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 0;
-}
-
-.ts-mock-hz {
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 650;
   color: #fafafa;
 }
 
-.ts-mock-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 22px;
+.ts-card-tag {
+  font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #71717a;
+  flex-shrink: 0;
 }
 
-.ts-mock-bars i {
-  display: block;
-  width: 4px;
-  border-radius: 2px;
-  background: #3f3f46;
-}
-
-.ts-mock-bars i.hi {
-  background: #fafafa;
-}
-
-.ts-mock-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  padding: 6px 0;
-}
-
-.ts-mock-grid i {
-  display: block;
-  height: 16px;
-  border-radius: 5px;
-  background: #141418;
-  border: 1px solid #27272a;
-}
-
-.ts-mock-grid i.amber { background: rgb(245, 158, 11); border-color: transparent; }
-.ts-mock-grid i.cyan { background: rgb(45, 212, 191); border-color: transparent; }
-.ts-mock-grid i.blue { background: rgb(56, 189, 248); border-color: transparent; }
-.ts-mock-grid i.slate { background: rgb(148, 163, 184); border-color: transparent; }
-
-.ts-card-desc {
-  font-size: 11.5px;
-  color: var(--ds-muted);
-  line-height: 1.35;
+.ts-card.active .ts-card-tag {
+  color: #fafafa;
 }
 
 .ts-footer {
-  margin-top: auto;
   display: flex;
-  justify-content: center;
-  padding-top: 18px;
+  justify-content: flex-end;
+  padding: 2px 4px 2px;
 }
 
 .ts-settings-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid var(--ds-border);
-  background: var(--ds-surface);
-  color: var(--ds-muted);
-  font-size: 13px;
-  font-weight: 600;
+  border: 0;
+  background: transparent;
+  color: #71717a;
+  font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 6px;
   cursor: pointer;
 }
 
 .ts-settings-link:hover {
-  color: var(--ds-text);
-  border-color: var(--ds-border-strong);
+  color: #fafafa;
 }
 
 /* ===== Aba Ajustes ===== */
