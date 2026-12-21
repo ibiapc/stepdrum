@@ -87,7 +87,7 @@ function setupDrumScore() {
   props.setProperty('DRUMSCORE_FOLDER_ID', folder.getId());
   props.setProperty('DRUMSCORE_DATA_FILE_ID', file.getId());
 
-  console.log('DrumScore configurado com sucesso.');
+  console.log('StepDrum configurado com sucesso.');
   console.log('Pasta: ' + folder.getName());
   console.log('Arquivo: ' + file.getName());
 
@@ -186,7 +186,7 @@ function doGet(e) {
   }
   return HtmlService
     .createHtmlOutputFromFile('Index')
-    .setTitle('DrumScore')
+    .setTitle('StepDrum')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -219,7 +219,7 @@ function handleApiRequest_(action, args) {
   } else if (action === 'apiSaveDataAdmin') {
     result = apiSaveDataAdmin(args[0], args[1]);
   } else if (action === 'apiPing') {
-    result = { success: true, version: 'DrumScore API v15.0' };
+    result = { success: true, version: 'StepDrum API v1.0' };
   } else {
     result = { success: false, error: 'Ação não permitida: ' + action };
   }
@@ -280,7 +280,7 @@ function apiTestConnection() {
 
     return {
       success: true,
-      message: 'DrumScore conectado ao Google Drive.',
+      message: 'StepDrum conectado ao Google Drive.',
       songs: data.songs.length,
       kitPreset: data.settings.kitPreset
     };

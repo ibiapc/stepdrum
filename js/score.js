@@ -955,8 +955,62 @@ $('#deleteSongBtn').onclick = function () {
   }
 })();
 
+var SECTION_TYPES = ['Intro','Verso','Pré-Refrão','Refrão','Ponte','Solo','Final','Outro'];
+var openAdminSectionId = null;
+var openStudentSectionId = null;
+var sectionNameTouched = false;
+
+function suggestSectionName(song, type) {
+  var count = 0;
+  var i, s;
+  if (song && song.sections) {
+    for (i=0; i<song.sections.length; i++) {
+      s = song.sections[i];
+      if (s.type === type) count++;
+    }
+  }
+  if (type === 'Intro' || type === 'Final' || type === 'Solo' || type === 'Outro') {
+    return count === 0 ? type : type + ' ' + (count + 1);
+  }
+  return type + ' ' + (count + 1);
+}
+
+function renderSectionTypeChips(selectedType) {
+  var box = $('#sectionTypeChips');
+  var hidden = $('#sectionTypeInput');
+  var i, btn, t;
+  if (!box) return;
+  if (hidden) hidden.value = selectedType;
+  box.innerHTML = '';
+  for (i=0; i<SECTION_TYPES.length; i++) {
+    t = SECTION_TYPES[i];
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'typeChip' + (t === selectedType ? ' active' : '');
+    btn.textContent = t;
+    (function (typeVal) {
+      btn.onclick = function () {
+        renderSectionTypeChips(typeVal);
+        if (!sectionNameTouched) {
+          $('#sectionNameInput').value = suggestSectionName(currentSong(), typeVal);
+        }
+      };
+    })(t);
+    box.appendChild(btn);
+  }
+}
+
+$('#sectionNameInput').oninput = function () {
+  sectionNameTouched = $('#sectionNameInput').value.trim().length > 0;
+};
+
 $('#newSectionBtn').onclick = function () {
-  $('#sectionNameInput').value = '';
+  var song = currentSong();
+  var defaultType = (song && song.sections && song.sections.length) ? 'Verso' : 'Intro';
+  sectionNameTouched = false;
+  renderSectionTypeChips(defaultType);
+  $('#sectionNameInput').value = suggestSectionName(song, defaultType);
+  if ($('#sectionNoteInput')) $('#sectionNoteInput').value = '';
   openModal('sectionModal');
 };
 
@@ -964,14 +1018,21 @@ $('#sectionForm').onsubmit = function (e) {
   e.preventDefault();
   var song = currentSong();
   var name = $('#sectionNameInput').value.trim();
+  var note = $('#sectionNoteInput') ? $('#sectionNoteInput').value.trim() : '';
+  var newId = uid();
+  var secObj;
   if (!song || !name) return;
 
-  song.sections.push({
-    id:uid(),
+  secObj = {
+    id:newId,
     name:name,
     type:$('#sectionTypeInput').value,
     patterns:[]
-  });
+  };
+  if (note) secObj.note = note;
+
+  song.sections.push(secObj);
+  openAdminSectionId = newId;
 
   closeModal('sectionModal');
   saveDB();
@@ -991,15 +1052,42 @@ function renderAdminSections() {
     return;
   }
 
+  if (openAdminSectionId) {
+    var foundOpen = false;
+    for (i=0; i<song.sections.length; i++) {
+      if (song.sections[i].id === openAdminSectionId) { foundOpen = true; break; }
+    }
+    if (!foundOpen) openAdminSectionId = null;
+  }
+
   for (i=0; i<song.sections.length; i++) {
     sec = song.sections[i];
+    var isOpen = openAdminSectionId === sec.id;
+    var countTxt = sec.patterns.length === 1 ? '1 padrão' : (sec.patterns.length + ' padrões');
+
     wrap = document.createElement('div');
-    wrap.className = 'section';
+    wrap.className = 'section accItem' + (isOpen ? ' open' : '');
 
     head = document.createElement('div');
-    head.className = 'sectionHead';
+    head.className = 'sectionHead accHeader';
+    head.setAttribute('role', 'button');
+    head.setAttribute('tabindex', '0');
+    head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     head.innerHTML =
-      '<div><span class="badge">' + escapeHtml(sec.type) + '</span> <strong>' + escapeHtml(sec.name) + '</strong></div>';
+      '<div class="accLeft">' +
+        '<span class="accChev">▸</span>' +
+        '<strong class="accTitle">' + escapeHtml(sec.name) + '</strong>' +
+        '<span class="badge">' + escapeHtml(sec.type) + '</span>' +
+        '<span class="accCount">' + countTxt + '</span>' +
+      '</div>';
+
+    (function (sid) {
+      head.onclick = function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('.actions')) return;
+        openAdminSectionId = (openAdminSectionId === sid) ? null : sid;
+        renderAdminSections();
+      };
+    })(sec.id);
 
     acts = document.createElement('div');
     acts.className = 'actions';
@@ -1028,6 +1116,17 @@ function renderAdminSections() {
 
     head.appendChild(acts);
     wrap.appendChild(head);
+
+    var bodyOuter = document.createElement('div');
+    bodyOuter.className = 'accBody';
+    var bodyInner = document.createElement('div');
+    bodyInner.className = 'accBodyInner';
+    if (sec.note) {
+      var noteEl = document.createElement('div');
+      noteEl.className = 'accNote';
+      noteEl.textContent = sec.note;
+      bodyInner.appendChild(noteEl);
+    }
 
     list = document.createElement('div');
     list.className = 'patternList';
@@ -1093,7 +1192,9 @@ function renderAdminSections() {
       }
     }
 
-    wrap.appendChild(list);
+    bodyInner.appendChild(list);
+    bodyOuter.appendChild(bodyInner);
+    wrap.appendChild(bodyOuter);
     box.appendChild(wrap);
   }
 }
@@ -1358,20 +1459,63 @@ function renderStudentTimeline() {
 function renderStudentSections() {
   var song = currentSong();
   var box = $('#studentSections');
-  var i, sec, wrap, list, j, p, row;
+  var i, sec, wrap, head, bodyOuter, bodyInner, list, j, p, row, isOpen, countTxt;
   var hasAny = false;
 
   box.innerHTML = '';
+
+  if (openStudentSectionId) {
+    var stFound = false;
+    for (i=0; i<song.sections.length; i++) {
+      if (song.sections[i].id === openStudentSectionId && song.sections[i].patterns.length) { stFound = true; break; }
+    }
+    if (!stFound) openStudentSectionId = null;
+  }
 
   for (i=0; i<song.sections.length; i++) {
     sec = song.sections[i];
     if (!sec.patterns.length) continue;
     hasAny = true;
 
+    isOpen = openStudentSectionId === sec.id;
+    countTxt = sec.patterns.length === 1 ? '1 padrão' : (sec.patterns.length + ' padrões');
+
     wrap = document.createElement('div');
-    wrap.className = 'section';
-    wrap.innerHTML =
-      '<div class="sectionHead"><div><span class="badge">' + escapeHtml(sec.type) + '</span> <strong>' + escapeHtml(sec.name) + '</strong></div></div>';
+    wrap.className = 'section accItem' + (isOpen ? ' open' : '');
+
+    head = document.createElement('div');
+    head.className = 'sectionHead accHeader';
+    head.setAttribute('role', 'button');
+    head.setAttribute('tabindex', '0');
+    head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    head.innerHTML =
+      '<div class="accLeft">' +
+        '<span class="accChev">▸</span>' +
+        '<strong class="accTitle">' + escapeHtml(sec.name) + '</strong>' +
+        '<span class="badge">' + escapeHtml(sec.type) + '</span>' +
+        '<span class="accCount">' + countTxt + '</span>' +
+      '</div>';
+
+    (function (sid) {
+      head.onclick = function () {
+        openStudentSectionId = (openStudentSectionId === sid) ? null : sid;
+        renderStudentSections();
+      };
+    })(sec.id);
+
+    wrap.appendChild(head);
+
+    bodyOuter = document.createElement('div');
+    bodyOuter.className = 'accBody';
+    bodyInner = document.createElement('div');
+    bodyInner.className = 'accBodyInner';
+
+    if (sec.note) {
+      var stNote = document.createElement('div');
+      stNote.className = 'accNote';
+      stNote.textContent = sec.note;
+      bodyInner.appendChild(stNote);
+    }
 
     list = document.createElement('div');
     list.className = 'patternList';
@@ -1397,7 +1541,9 @@ function renderStudentSections() {
       list.appendChild(row);
     }
 
-    wrap.appendChild(list);
+    bodyInner.appendChild(list);
+    bodyOuter.appendChild(bodyInner);
+    wrap.appendChild(bodyOuter);
     box.appendChild(wrap);
   }
 

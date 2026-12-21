@@ -1,5 +1,5 @@
 /* =========================================================
-   DrumScore v15.2 — Kit Vista Superior Wireframe Interativo
+   StepDrum v1.0 — Kit Vista Superior Wireframe Interativo
    Sincronização dupla:
    1) Hook direto de playbackTick() em js/score.js
    2) MutationObserver em #grid (.step.playing) como garantia

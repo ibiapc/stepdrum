@@ -1,6 +1,6 @@
 /* =========================================================
-   DrumScore v15.0 — Google Apps Script Fetch Bridge
-   Permite que o código V14.5 do DrumScore rode 100% nativo
+   StepDrum v1.0 — Google Apps Script Fetch Bridge
+   Permite que o código do StepDrum rode 100% nativo
    no GitHub Pages usando fetch() contra a API JSON /exec.
    ========================================================= */
 (function () {
@@ -13,7 +13,7 @@
         return saved;
       }
     } catch (e) {}
-    var cfg = window.DRUMSCORE_CONFIG || {};
+    var cfg = window.STEPDRUM_CONFIG || {};
     return (cfg.apiUrl || '').trim();
   }
 
@@ -34,7 +34,7 @@
     })
       .then(function (res) {
         if (!res.ok) {
-          throw new Error('HTTP ' + res.status + ' ao acessar a API do DrumScore.');
+          throw new Error('HTTP ' + res.status + ' ao acessar a API do StepDrum.');
         }
         return res.json();
       })
@@ -45,7 +45,7 @@
         if (typeof onFailure === 'function') {
           onFailure(error);
         } else {
-          console.error('[DrumScore Bridge]', action, error);
+          console.error('[StepDrum Bridge]', action, error);
         }
       });
   }
@@ -79,7 +79,7 @@
     return api;
   }
 
-  window.DRUMSCORE_API = {
+  window.STEPDRUM_API = {
     getUrl: getApiUrl,
     ping: function (onSuccess, onFailure) {
       invokeApi('apiPing', [], onSuccess, onFailure);

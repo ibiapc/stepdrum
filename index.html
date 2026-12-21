@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#09090b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="DrumScore" />
-  <title>DrumScore</title>
+  <meta name="apple-mobile-web-app-title" content="StepDrum" />
+  <title>StepDrum</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./css/kit.css" />
 </head>
 <body>
-  <div class="ds-version-badge" aria-hidden="true">v15.2</div>
+  <div class="ds-version-badge" aria-hidden="true">v1.1</div>
   <main id="view-score">
     <div class="appShell">
 <section id="adminLibraryView" class="hidden">
@@ -54,7 +54,7 @@
 
   <section id="studentLibraryView" class="hidden">
     <div class="topbar">
-      <div class="brand"><h1>DrumScore</h1><div class="sub">Repertório disponível</div></div>
+      <div class="brand"><h1>StepDrum</h1><div class="sub">Repertório disponível</div></div>
       <button class="adminAccessBtn">Administrador</button>
     </div>
     <div class="notice">O conteúdo abaixo foi preparado pelo professor. Você pode ouvir e alterar o BPM de estudo, mas não editar as notas.</div>
@@ -140,7 +140,7 @@
     <div class="sourceNote" id="kitSourceNote">Preset de som: carregando...</div>
   </section>
 </div>
-<div id="syncStatus" class="syncBadge">Iniciando DrumScore...</div>
+<div id="syncStatus" class="syncBadge">Iniciando StepDrum...</div>
 
 <!-- MODAIS -->
 <div class="modal" id="songModal"><div class="modalBox">
@@ -156,9 +156,14 @@
 <div class="modal" id="sectionModal"><div class="modalBox">
   <div class="modalHead"><strong>Nova parte</strong><button data-close="sectionModal">Fechar</button></div>
   <form id="sectionForm" class="modalBody">
+    <div class="field">
+      <span>Tipo (toque rápido)</span>
+      <div id="sectionTypeChips" class="typeChips"></div>
+      <input type="hidden" id="sectionTypeInput" value="Intro">
+    </div>
     <label class="field"><span>Nome da parte</span><input id="sectionNameInput" placeholder="Ex.: Intro, Verso 1, Refrão..." required></label>
-    <label class="field"><span>Tipo</span><select id="sectionTypeInput"><option>Intro</option><option>Verso</option><option>Pré-Refrão</option><option>Refrão</option><option>Ponte</option><option>Solo</option><option>Final</option><option>Outro</option></select></label>
-    <button class="primary" type="submit">Adicionar</button>
+    <label class="field"><span>Observação (opcional)</span><input id="sectionNoteInput" placeholder="Ex.: chimbal meio aberto, crescente na caixa..."></label>
+    <button class="primary" type="submit">Adicionar e abrir</button>
   </form>
 </div></div>
 

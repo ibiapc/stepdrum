@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drumscore-v15.2.0';
+const CACHE_NAME = 'stepdrum-v1.1.0';
 
 const CORE_ASSETS = [
   './',

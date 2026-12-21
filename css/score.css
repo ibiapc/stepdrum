@@ -2266,7 +2266,7 @@ background:rgba(0,0,0,.78);
 }
 
 
-/* Standalone base (DrumScore v15.0) */
+/* Standalone base (StepDrum v1.0) */
 html, body {
   margin: 0;
   padding: 0;
@@ -2296,4 +2296,136 @@ html, body {
   padding: 2px 6px;
   pointer-events: none;
   user-select: none;
+}
+
+
+/* =========================================================
+   StepDrum v1.1 — Acordeão Retrátil & Chips de Nova Parte
+   ========================================================= */
+#view-score .section.accItem {
+  border: 1px solid #27272a !important;
+  border-radius: 5px !important;
+  background: #111114 !important;
+  overflow: hidden;
+  margin-bottom: 8px !important;
+}
+
+#view-score .section.accItem:last-child {
+  margin-bottom: 0 !important;
+}
+
+#view-score .sectionHead.accHeader {
+  cursor: pointer;
+  padding: 12px !important;
+  background: #111114 !important;
+  border-bottom: 1px solid transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  flex-wrap: wrap;
+  user-select: none;
+  transition: background 0.14s ease;
+}
+
+#view-score .sectionHead.accHeader:hover {
+  background: #16161a !important;
+}
+
+#view-score .section.accItem.open > .sectionHead.accHeader {
+  background: #18181c !important;
+  border-bottom-color: #27272a !important;
+}
+
+#view-score .accLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#view-score .accChev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 11px;
+  color: #71717a;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+#view-score .section.accItem.open .accChev {
+  transform: rotate(90deg);
+  color: #fafafa;
+}
+
+#view-score .accTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fafafa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#view-score .accCount {
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 10px;
+  color: #71717a;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+#view-score .accBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+  background: #0b0b0e;
+}
+
+#view-score .section.accItem.open > .accBody {
+  grid-template-rows: 1fr;
+}
+
+#view-score .accBodyInner {
+  overflow: hidden;
+}
+
+#view-score .accNote {
+  padding: 9px 12px 2px 34px;
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 11px;
+  color: #a1a1aa;
+}
+
+#view-score .section.accItem .patternList {
+  padding: 10px 12px 12px !important;
+}
+
+#view-score .typeChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+#view-score .typeChip {
+  border: 1px solid #27272a !important;
+  background: #111114 !important;
+  color: #a1a1aa !important;
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", ui-monospace, monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  padding: 6px 10px !important;
+  border-radius: 4px !important;
+  cursor: pointer;
+}
+
+#view-score .typeChip.active {
+  background: #fafafa !important;
+  color: #09090b !important;
+  border-color: #fafafa !important;
 }

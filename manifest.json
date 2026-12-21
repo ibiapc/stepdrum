@@ -1,6 +1,6 @@
 {
-  "name": "DrumScore",
-  "short_name": "DrumScore",
+  "name": "StepDrum",
+  "short_name": "StepDrum",
   "description": "Montagem, visualização isométrica e estudo de músicas e padrões de bateria.",
   "start_url": "./index.html",
   "scope": "./",
